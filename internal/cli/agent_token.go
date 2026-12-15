@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"os"
 	"strings"
 	"time"
 	"unicode"
@@ -24,16 +23,16 @@ type agentGrant struct {
 }
 
 func selectedAgentID() (*string, error) {
-	id, present := os.LookupEnv("CO_AGENT_ID")
+	id, present := lookupEnv("AGENT_ID")
 	if !present {
 		return nil, nil
 	}
 	if len(id) == 0 || len(id) > 64 {
-		return nil, errors.New("CO_AGENT_ID must be a registered agent ID")
+		return nil, errors.New("TOASTY_AGENT_ID must be a registered agent ID")
 	}
 	for _, value := range []byte(id) {
 		if !(value >= 'a' && value <= 'z' || value >= 'A' && value <= 'Z' || value >= '0' && value <= '9' || value == '-') {
-			return nil, errors.New("CO_AGENT_ID must be a registered agent ID")
+			return nil, errors.New("TOASTY_AGENT_ID must be a registered agent ID")
 		}
 	}
 	return &id, nil
@@ -59,13 +58,13 @@ func selectAgentGrant(config configuration, owner, repo string, agent *string, o
 			continue
 		}
 		if selected != nil {
-			return agentGrant{}, fmt.Errorf("multiple live agent grants for %s/%s; use a separate local co config per agent", owner, repo)
+			return agentGrant{}, fmt.Errorf("multiple live agent grants for %s/%s; use a separate local toasty config per agent", owner, repo)
 		}
 		copy := grant
 		selected = &copy
 	}
 	if selected == nil {
-		return agentGrant{}, fmt.Errorf("no live %s grant for %s/%s; request access for the selected agent with `co access request --agent <id> --push %s/%s`", operation, owner, repo, owner, repo)
+		return agentGrant{}, fmt.Errorf("no live %s grant for %s/%s; request access for the selected agent with `toasty access request --agent <id> --push %s/%s`", operation, owner, repo, owner, repo)
 	}
 	return *selected, nil
 }
@@ -92,12 +91,12 @@ func mintAgentToken(ctx context.Context, config configuration, owner, repo strin
 		return "", err
 	}
 	api := effectiveAPI(config)
-	bound := "https://api.co.codes"
+	bound := "https://api.toasty.sh"
 	if value := config.stringValue("api_url"); value != nil {
 		bound = strings.TrimRight(*value, "/")
 	}
 	if api != bound || grant.API != nil && strings.TrimRight(*grant.API, "/") != api {
-		return "", errors.New("agent grant API does not match this profile; use the matching CO_CONFIG_DIR and CO_API_URL")
+		return "", errors.New("agent grant API does not match this profile; use the matching TOASTY_CONFIG_DIR and TOASTY_API_URL")
 	}
 	if grant.GrantID == "" || grant.GrantID == "." || grant.GrantID == ".." || strings.ContainsAny(grant.GrantID, "/\\?#%") || !cleanCredential(grant.GrantID) || !cleanCredential(grant.LineageToken) {
 		return "", errors.New("invalid stored agent grant")

@@ -17,8 +17,8 @@ import (
 )
 
 func TestRunnerRealRootlessContainerIsolationAndCancellation(t *testing.T) {
-	if runtime.GOOS != "linux" || os.Getenv("CO_TEST_REAL_PODMAN") != "1" {
-		t.Skip("set CO_TEST_REAL_PODMAN=1 for actual rootless container acceptance")
+	if runtime.GOOS != "linux" || os.Getenv("TOASTY_TEST_REAL_PODMAN") != "1" {
+		t.Skip("set TOASTY_TEST_REAL_PODMAN=1 for actual rootless container acceptance")
 	}
 	root := t.TempDir()
 	t.Setenv("TMPDIR", root)
@@ -30,7 +30,7 @@ func TestRunnerRealRootlessContainerIsolationAndCancellation(t *testing.T) {
 	environment := map[string]string{"TOKEN": "fixture-runner-secret", "CONTAINERS_CONF": "/not-a-host-config", "QUOTED": "a';touch /workspace/escaped;#\n$HOME"}
 	keys := []string{"url", "version_id"}
 	job := runnerAssignment{ID: "fixture-" + strconv.FormatInt(time.Now().UnixNano(), 10), MachineID: "fixture-task-owned", Token: "assignment", VCPUs: 1, RAMMiB: 256, Environment: environment, SecretValues: []string{environment["TOKEN"]}}
-	step := runnerStep{Name: "native", Run: "test \"$CONTAINERS_CONF\" = /not-a-host-config\nprintf '%s' \"$QUOTED\" > quoted.txt\nprintf '%s\\n' \"$TOKEN\"\ncat input.txt\nprintf '{\"url\":\"ok\",\"version_id\":\"%s\"}' \"$TOKEN\" > \"$CO_ACTION_OUTPUT\"", ActionEnvironment: &environment, ActionOutputs: &keys}
+	step := runnerStep{Name: "native", Run: "test \"$CONTAINERS_CONF\" = /not-a-host-config\nprintf '%s' \"$QUOTED\" > quoted.txt\nprintf '%s\\n' \"$TOKEN\"\ncat input.txt\nprintf '{\"url\":\"ok\",\"version_id\":\"%s\"}' \"$TOKEN\" > \"$TOASTY_ACTION_OUTPUT\"", ActionEnvironment: &environment, ActionOutputs: &keys}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	result := executeRunnerStep(ctx, runnerDefaultImage, root, step, job, &runnerLogs{}, "", "")
 	cancel()
@@ -96,7 +96,7 @@ func TestRunnerNativeGitCheckoutAndRedirectConfinement(t *testing.T) {
 	files := http.FileServer(http.Dir(serverRoot))
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests.Add(1)
-		if r.Header.Get("Authorization") != "Basic "+base64.StdEncoding.EncodeToString([]byte("co:assignment")) {
+		if r.Header.Get("Authorization") != "Basic "+base64.StdEncoding.EncodeToString([]byte("toasty:assignment")) {
 			t.Error("native checkout omitted scoped Basic authority")
 			w.WriteHeader(401)
 			return

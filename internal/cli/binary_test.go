@@ -20,7 +20,7 @@ var testCLI struct {
 func contractBinaries(t *testing.T) map[string]string {
 	t.Helper()
 	binaries := map[string]string{"go": goBinaryForTests(t)}
-	if rust := os.Getenv("CO_TEST_RUST_BINARY"); rust != "" {
+	if rust := os.Getenv("TOASTY_TEST_RUST_BINARY"); rust != "" {
 		binaries["rust"] = rust
 	}
 	return binaries
@@ -28,19 +28,19 @@ func contractBinaries(t *testing.T) map[string]string {
 
 func goBinaryForTests(t *testing.T) string {
 	t.Helper()
-	if path := os.Getenv("CO_TEST_GO_BINARY"); path != "" {
+	if path := os.Getenv("TOASTY_TEST_GO_BINARY"); path != "" {
 		return path
 	}
 	testCLI.once.Do(func() {
-		testCLI.root, testCLI.err = os.MkdirTemp("", "co-test-cli-")
+		testCLI.root, testCLI.err = os.MkdirTemp("", "toasty-test-cli-")
 		if testCLI.err != nil {
 			return
 		}
-		testCLI.path = filepath.Join(testCLI.root, "co")
+		testCLI.path = filepath.Join(testCLI.root, "toasty")
 		if runtime.GOOS == "windows" {
 			testCLI.path += ".exe"
 		}
-		command := exec.Command("go", "build", "-mod=readonly", "-trimpath", "-o", testCLI.path, "./cmd/co")
+		command := exec.Command("go", "build", "-mod=readonly", "-trimpath", "-o", testCLI.path, "./cmd/toasty")
 		command.Dir = filepath.Join("..", "..")
 		if data, err := command.CombinedOutput(); err != nil {
 			testCLI.err = fmt.Errorf("build CLI test binary: %w\n%s", err, data)

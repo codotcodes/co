@@ -16,7 +16,7 @@ func TestRunnerCacheMatchesCompiledRust(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("Unix cache collection")
 	}
-	binary := os.Getenv("CO_TEST_RUST_RUNNER_CACHE_BINARY")
+	binary := os.Getenv("TOASTY_TEST_RUST_RUNNER_CACHE_BINARY")
 	if binary == "" {
 		t.Skip("set the frozen retained Rust cache probe")
 	}
@@ -29,7 +29,7 @@ func TestRunnerCacheMatchesCompiledRust(t *testing.T) {
 			writeFixture(t, filepath.Join(runtimeRoot, "home", "dependencies", "file"), "home cache", 0600)
 			switch scenario {
 			case "home":
-				requests[0].Path = "/run/co-job/home/dependencies"
+				requests[0].Path = "/run/toasty-job/home/dependencies"
 			case "unicode":
 				writeFixture(t, filepath.Join(checkout, "dependencies", "日本語 file\u2028"), "UTF8", 0600)
 			case "executable":
@@ -70,12 +70,12 @@ func TestRunnerCacheMatchesCompiledRust(t *testing.T) {
 			if scenario == "unmarked-root" || scenario == "bad-marker" {
 				name, value := "unrelated", "keep"
 				if scenario == "bad-marker" {
-					name, value = ".co-cache-v1", "not-the-marker"
+					name, value = ".toasty-cache-v1", "not-the-marker"
 				}
 				writeFixture(t, filepath.Join(goRoot, name), value, 0600)
 				writeFixture(t, filepath.Join(rustRoot, name), value, 0600)
 			}
-			input := map[string]any{"mode": "cache", "root": rustRoot, "checkout": checkout, "runtime": runtimeRoot, "checkoutUrl": "https://git.co.codes/owner/repo.git", "image": "image@sha256:fixed", "publish": false}
+			input := map[string]any{"mode": "cache", "root": rustRoot, "checkout": checkout, "runtime": runtimeRoot, "checkoutUrl": "https://git.toasty.sh/owner/repo.git", "image": "image@sha256:fixed", "publish": false}
 			raw, _ := json.Marshal(input)
 			command := exec.CommandContext(t.Context(), binary, "__migration-validate")
 			command.Stdin = bytes.NewReader(append(raw, '\n'))

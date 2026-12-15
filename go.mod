@@ -1,4 +1,4 @@
-module git.co.codes/co/co
+module git.toasty.sh/toasty/toasty
 
 go 1.26.4
 

@@ -27,8 +27,8 @@ func TestCompiledInvalidDeviceCodeResponses(t *testing.T) {
 		for _, binary := range []string{rust, goBinary} {
 			writeConfigFixture(t, path, fullConfig(server.URL))
 			before, _ := os.ReadFile(path)
-			result := invoke(t, binary, root, []string{"login"}, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL, "PATH=" + root, "BROWSER=missing"})
-			if result.Code != 1 || !strings.HasPrefix(result.Stderr, "co: invalid API response:") || result.Stdout != "" {
+			result := invoke(t, binary, root, []string{"login"}, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL, "PATH=" + root, "BROWSER=missing"})
+			if result.Code != 1 || !strings.HasPrefix(result.Stderr, "toasty: invalid API response:") || result.Stdout != "" {
 				t.Fatal("malformed device response accepted or exposed", result)
 			}
 			after, _ := os.ReadFile(path)

@@ -23,26 +23,26 @@ func TestCompiledCloneLinkRustParity(t *testing.T) {
 			log := filepath.Join(root, "commands")
 			bin := filepath.Join(root, "bin")
 			gitScript := `#!/bin/sh
-printf '%s\000' '--git--' "$@" >> "$CO_COMMAND_LOG"
+printf '%s\000' '--git--' "$@" >> "$TOASTY_COMMAND_LOG"
 if [ "$1" = rev-parse ]; then
-  if [ "$CO_SCENARIO" = not-repo ]; then exit 128; fi
+  if [ "$TOASTY_SCENARIO" = not-repo ]; then exit 128; fi
   if [ "$2" = --is-bare-repository ]; then
-    if [ "$CO_SCENARIO" = bare ]; then printf 'true\n'; else printf 'false\n'; fi
-  else printf '%s\n' "$CO_FIXTURE_ROOT"; fi
+    if [ "$TOASTY_SCENARIO" = bare ]; then printf 'true\n'; else printf 'false\n'; fi
+  else printf '%s\n' "$TOASTY_FIXTURE_ROOT"; fi
   exit 0
 fi
-if [ "$CO_SCENARIO" = git-failure ]; then exit 7; fi
-if [ "$CO_SCENARIO" = config-failure ] && [ "$3" = config ]; then exit 9; fi
+if [ "$TOASTY_SCENARIO" = git-failure ]; then exit 7; fi
+if [ "$TOASTY_SCENARIO" = config-failure ] && [ "$3" = config ]; then exit 9; fi
 printf 'git stdout\n'
 printf 'git stderr\n' >&2
 `
 			jjScript := `#!/bin/sh
-printf '%s\000' '--jj--' "$@" >> "$CO_COMMAND_LOG"
+printf '%s\000' '--jj--' "$@" >> "$TOASTY_COMMAND_LOG"
 if [ "$1" = --repository ]; then
-  if [ "$CO_SCENARIO" = broken-jj ]; then exit 2; fi
+  if [ "$TOASTY_SCENARIO" = broken-jj ]; then exit 2; fi
   exit 0
 fi
-if [ "$CO_SCENARIO" = jj-failure ]; then exit 8; fi
+if [ "$TOASTY_SCENARIO" = jj-failure ]; then exit 8; fi
 printf 'jj stdout\n'
 printf 'jj stderr\n' >&2
 `
@@ -52,7 +52,7 @@ printf 'jj stderr\n' >&2
 			if scenario != "missing-jj" {
 				writeFixture(t, filepath.Join(bin, "jj"), jjScript, 0500)
 			}
-			config := fullConfig("https://api.co.codes")
+			config := fullConfig("https://api.toasty.sh")
 			config["jj"] = json.RawMessage(`false`)
 			config["upstream_name"] = json.RawMessage(`null`)
 			args := []string{"clone", "owner/repo"}
@@ -64,9 +64,9 @@ printf 'jj stderr\n' >&2
 			case "terminator":
 				args = []string{"clone", "--", "owner/repo", "--directory"}
 			case "staging":
-				config["api_url"] = json.RawMessage(`"https://api.codevved.com"`)
+				config["api_url"] = json.RawMessage(`"https://api.toasty.codes"`)
 			case "staging443":
-				config["api_url"] = json.RawMessage(`"https://api.codevved.com:443/"`)
+				config["api_url"] = json.RawMessage(`"https://api.toasty.codes:443/"`)
 			case "custom-api":
 				config["api_url"] = json.RawMessage(`"https://unrelated.invalid"`)
 			case "link", "bare", "not-repo":
@@ -99,7 +99,7 @@ printf 'jj stderr\n' >&2
 			var expectedCommands string
 			for index, binary := range []string{rust, goBinary} {
 				_ = os.Remove(log)
-				result := invoke(t, binary, root, args, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + strings.Trim(string(config["api_url"]), `"`), "PATH=" + bin, "CO_COMMAND_LOG=" + log, "CO_SCENARIO=" + scenario, "CO_FIXTURE_ROOT=" + root})
+				result := invoke(t, binary, root, args, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + strings.Trim(string(config["api_url"]), `"`), "PATH=" + bin, "TOASTY_COMMAND_LOG=" + log, "TOASTY_SCENARIO=" + scenario, "TOASTY_FIXTURE_ROOT=" + root})
 				commands, _ := os.ReadFile(log)
 				normalized := strings.ReplaceAll(string(commands), binary, "<co-executable>")
 				if index == 0 {
@@ -148,19 +148,19 @@ func TestRealGitCloneLinkAndStableHelperSymlink(t *testing.T) {
 			runGit(source, "add", "file")
 			runGit(source, "-c", "commit.gpgsign=false", "commit", "-m", "fixture")
 			global := filepath.Join(root, "global")
-			writeFixture(t, global, "[url \"file://"+source+"\"]\n\tinsteadOf = https://git.co.codes/owner/repo.git\n[credential]\n\thelper = !false\n", 0600)
+			writeFixture(t, global, "[url \"file://"+source+"\"]\n\tinsteadOf = https://git.toasty.sh/owner/repo.git\n[credential]\n\thelper = !false\n", 0600)
 			profile := filepath.Join(root, "profile", "config.json")
-			config := fullConfig("https://api.co.codes")
+			config := fullConfig("https://api.toasty.sh")
 			config["jj"] = json.RawMessage(`false`)
 			writeConfigFixture(t, profile, config)
-			alias := filepath.Join(root, "installation 日本語's", "co")
+			alias := filepath.Join(root, "installation 日本語's", "tsy")
 			if err := os.MkdirAll(filepath.Dir(alias), 0700); err != nil {
 				t.Fatal(err)
 			}
 			if err := os.Symlink(binary, alias); err != nil {
 				t.Fatal(err)
 			}
-			env := []string{"CO_CONFIG_DIR=" + filepath.Dir(profile), "CO_API_URL=https://api.co.codes", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=" + global}
+			env := []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(profile), "TOASTY_API_URL=https://api.toasty.sh", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=" + global}
 			result := invoke(t, alias, root, []string{"clone", "--no-jj", "-u", "upstream", "owner/repo", "cloned"}, env)
 			if result.Code != 0 {
 				t.Fatal(result)
@@ -169,21 +169,21 @@ func TestRealGitCloneLinkAndStableHelperSymlink(t *testing.T) {
 			if data, _ := os.ReadFile(filepath.Join(cloned, "file")); string(data) != "fixture bytes\n" {
 				t.Fatal("clone lost repository content")
 			}
-			if got := runGit(cloned, "config", "--get", "remote.upstream.url"); got != "https://git.co.codes/owner/repo.git\n" {
+			if got := runGit(cloned, "config", "--get", "remote.upstream.url"); got != "https://git.toasty.sh/owner/repo.git\n" {
 				t.Fatal("clone persisted rewritten fixture URL", got)
 			}
 			wantHelper := "\n!'" + strings.ReplaceAll(alias, "'", "'\\''") + "' git-credential\n"
-			if got := runGit(cloned, "config", "--get-all", "credential.https://git.co.codes.helper"); got != wantHelper {
+			if got := runGit(cloned, "config", "--get-all", "credential.https://git.toasty.sh.helper"); got != wantHelper {
 				t.Fatalf("helper is not stable installation symlink: got=%q want=%q", got, wantHelper)
 			}
-			if got := runGit(cloned, "config", "--get", "credential.https://git.co.codes.useHttpPath"); got != "true\n" {
+			if got := runGit(cloned, "config", "--get", "credential.https://git.toasty.sh.useHttpPath"); got != "true\n" {
 				t.Fatal("clone omitted repository credential scope")
 			}
 			result = invoke(t, alias, cloned, []string{"link", "--no-jj", "-u", "second", "owner/other"}, env)
-			if result.Code != 0 || runGit(cloned, "config", "--get", "remote.second.url") != "https://git.co.codes/owner/other.git\n" {
+			if result.Code != 0 || runGit(cloned, "config", "--get", "remote.second.url") != "https://git.toasty.sh/owner/other.git\n" {
 				t.Fatal("link failed", result)
 			}
-			if got := runGit(cloned, "config", "--get-all", "credential.https://git.co.codes.helper"); got != wantHelper {
+			if got := runGit(cloned, "config", "--get-all", "credential.https://git.toasty.sh.helper"); got != wantHelper {
 				t.Fatal("link duplicated inherited helpers", got)
 			}
 		})
@@ -203,10 +203,10 @@ func TestRepositoryRemoteAndWindowsShellPaths(t *testing.T) {
 		}
 	}
 	for _, test := range []struct{ input, want string }{
-		{`C:\Program Files\co.exe`, "C:/Program Files/co.exe"},
-		{`\\?\C:\co.exe`, "C:/co.exe"},
-		{`\\?\UNC\server\share\co.exe`, "//server/share/co.exe"},
-		{`\\server\share\co.exe`, "//server/share/co.exe"},
+		{`C:\Program Files\toasty.exe`, "C:/Program Files/toasty.exe"},
+		{`\\?\C:\toasty.exe`, "C:/toasty.exe"},
+		{`\\?\UNC\server\share\toasty.exe`, "//server/share/toasty.exe"},
+		{`\\server\share\toasty.exe`, "//server/share/toasty.exe"},
 	} {
 		if got := windowsGitShellPath(test.input); got != test.want {
 			t.Fatal(test, got)

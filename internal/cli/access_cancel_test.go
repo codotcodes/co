@@ -44,7 +44,7 @@ func TestCompiledAccessCancellationRetainsRecovery(t *testing.T) {
 				}
 				command := exec.Command(binary, args...)
 				command.Dir = root
-				command.Env = []string{"HOME=" + root, "PATH=" + os.Getenv("PATH"), "CO_API_URL=" + server.URL, "CO_CONFIG_DIR=" + filepath.Dir(path)}
+				command.Env = []string{"HOME=" + root, "PATH=" + os.Getenv("PATH"), "TOASTY_API_URL=" + server.URL, "TOASTY_CONFIG_DIR=" + filepath.Dir(path)}
 				var stdout, stderr bytes.Buffer
 				command.Stdout, command.Stderr = &stdout, &stderr
 				if err := command.Start(); err != nil {

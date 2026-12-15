@@ -5,6 +5,7 @@
 /dist
 /windows-metadata
 /build
-/co
-/co.exe
+/toasty
+/tsy
+/toasty.exe
 __pycache__/

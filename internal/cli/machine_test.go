@@ -96,7 +96,7 @@ func TestCompiledMachineEnrollmentRustParity(t *testing.T) {
 				mu.Lock()
 				calls = nil
 				mu.Unlock()
-				result := invokeInput(t, binary, root, args, []string{"CO_CONFIG_DIR=" + filepath.Dir(profile), "CO_API_URL=" + server.URL}, []byte(input))
+				result := invokeInput(t, binary, root, args, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(profile), "TOASTY_API_URL=" + server.URL}, []byte(input))
 				raw, _ := os.ReadFile(profile)
 				stored, err := parseConfig(raw)
 				if err != nil {
@@ -123,9 +123,9 @@ func TestCompiledMachineEnrollmentRustParity(t *testing.T) {
 
 func TestMachineEnrollmentMergeAndStaleProtection(t *testing.T) {
 	path := isolatedConfig(t)
-	writeConfigFixture(t, path, fullConfig("https://api.co.codes"))
+	writeConfigFixture(t, path, fullConfig("https://api.toasty.sh"))
 	original, _ := loadConfig()
-	machine := machineIdentity{ID: "new-machine", Scope: "owner", API: "https://api.co.codes", Credential: "co_runner_issued"}
+	machine := machineIdentity{ID: "new-machine", Scope: "owner", API: "https://api.toasty.sh", Credential: "co_runner_issued"}
 	if err := mutateConfig(func(current configuration) error {
 		current["future"] = json.RawMessage(`{"concurrent":true}`)
 		return nil

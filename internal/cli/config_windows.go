@@ -16,9 +16,9 @@ import (
 func defaultConfigPath() (string, error) {
 	root := os.Getenv("APPDATA")
 	if root == "" {
-		return "", errors.New("APPDATA is unset; set CO_CONFIG_DIR or XDG_CONFIG_HOME for co")
+		return "", errors.New("APPDATA is unset; set TOASTY_CONFIG_DIR or XDG_CONFIG_HOME for toasty")
 	}
-	return filepath.Join(root, "co", "config.json"), nil
+	return filepath.Join(root, "toasty", "config.json"), nil
 }
 
 type configSecurity struct {

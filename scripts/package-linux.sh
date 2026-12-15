@@ -12,7 +12,7 @@ case "$target" in
   *) printf 'Linux packages require a supported static-musl target\n' >&2; exit 1 ;;
 esac
 printf '%s\n' "$version" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'
-export CO_PACKAGE_VERSION="${version#v}" CO_PACKAGE_ARCH="$arch" CO_PACKAGE_BINARY="$binary"
+export TOASTY_PACKAGE_VERSION="${version#v}" TOASTY_PACKAGE_ARCH="$arch" TOASTY_PACKAGE_BINARY="$binary"
 mkdir -p "$output"
 for format in deb rpm archlinux; do
   nfpm package --config packaging/nfpm.yaml --packager "$format" --target "$output/"

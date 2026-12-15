@@ -28,7 +28,7 @@ func invokeInput(t *testing.T, binary, root string, args, extraEnv []string, inp
 	defer cancel()
 	command := exec.CommandContext(ctx, binary, args...)
 	command.Dir = root
-	command.Env = append([]string{"HOME=" + root, "CO_CONFIG_DIR=" + filepath.Join(root, "must-not-load"), "CO_API_URL=http://127.0.0.1:1", "PATH=" + os.Getenv("PATH")}, extraEnv...)
+	command.Env = append([]string{"HOME=" + root, "TOASTY_CONFIG_DIR=" + filepath.Join(root, "must-not-load"), "TOASTY_API_URL=http://127.0.0.1:1", "PATH=" + os.Getenv("PATH")}, extraEnv...)
 	command.Stdin = bytes.NewReader(input)
 	var stdout, stderr bytes.Buffer
 	command.Stdout, command.Stderr = &stdout, &stderr
@@ -50,9 +50,9 @@ func invokeInput(t *testing.T, binary, root string, args, extraEnv []string, inp
 
 func comparisonBinaries(t *testing.T) (string, string) {
 	t.Helper()
-	rust := os.Getenv("CO_TEST_RUST_BINARY")
+	rust := os.Getenv("TOASTY_TEST_RUST_BINARY")
 	if rust == "" {
-		t.Skip("set a frozen CO_TEST_RUST_BINARY for migration comparisons")
+		t.Skip("set a frozen TOASTY_TEST_RUST_BINARY for migration comparisons")
 	}
 	return rust, goBinaryForTests(t)
 }
@@ -167,7 +167,7 @@ func TestCompiledWorkflowRustParity(t *testing.T) {
 
 func TestCompiledWorkflowActualBunChecker(t *testing.T) {
 	rust, goBinary := comparisonBinaries(t)
-	packageRoot := os.Getenv("CO_TEST_WORKFLOWS_PACKAGE")
+	packageRoot := os.Getenv("TOASTY_TEST_WORKFLOWS_PACKAGE")
 	if packageRoot == "" {
 		t.Skip("set actual @cocodes/workflows package path")
 	}

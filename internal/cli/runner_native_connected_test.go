@@ -20,8 +20,8 @@ import (
 )
 
 func TestCompiledRunnerNativeGitContainerArtifactLifecycle(t *testing.T) {
-	if runtime.GOOS != "linux" || os.Getenv("CO_TEST_REAL_PODMAN") != "1" {
-		t.Skip("set CO_TEST_REAL_PODMAN=1 for full native runner acceptance")
+	if runtime.GOOS != "linux" || os.Getenv("TOASTY_TEST_REAL_PODMAN") != "1" {
+		t.Skip("set TOASTY_TEST_REAL_PODMAN=1 for full native runner acceptance")
 	}
 	binaryPath := goBinaryForTests(t)
 	root := t.TempDir()
@@ -67,7 +67,7 @@ func TestCompiledRunnerNativeGitContainerArtifactLifecycle(t *testing.T) {
 	files := http.FileServer(http.Dir(serverRoot))
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/owner/") {
-			if r.Header.Get("Authorization") != "Basic "+base64.StdEncoding.EncodeToString([]byte("co:fixture-assignment")) {
+			if r.Header.Get("Authorization") != "Basic "+base64.StdEncoding.EncodeToString([]byte("toasty:fixture-assignment")) {
 				t.Error("native Git substituted checkout authority")
 				w.WriteHeader(401)
 				return
@@ -125,7 +125,7 @@ func TestCompiledRunnerNativeGitContainerArtifactLifecycle(t *testing.T) {
 	writeConfigFixture(t, profile, configuration{"api_url": json.RawMessage(strconv.Quote(api)), "machines": json.RawMessage(`[{"id":"` + machineID + `","scope":"owner","api_url":"` + api + `","credential":"co_runner_native_fixture"}]`)})
 	command := exec.Command(binaryPath, "machine", "run", machineID)
 	command.Dir = root
-	command.Env = runnerEnvironment(map[string]string{"CO_CONFIG_DIR": filepath.Dir(profile), "CO_API_URL": api, "CO_MACHINE_IMAGE": runnerDefaultImage, "TMPDIR": root})
+	command.Env = runnerEnvironment(map[string]string{"TOASTY_CONFIG_DIR": filepath.Dir(profile), "TOASTY_API_URL": api, "TOASTY_MACHINE_IMAGE": runnerDefaultImage, "TMPDIR": root})
 	var stdout, stderr bytes.Buffer
 	command.Stdout, command.Stderr = &stdout, &stderr
 	if err := command.Start(); err != nil {

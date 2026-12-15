@@ -14,7 +14,7 @@ import (
 	"syscall"
 )
 
-const deploymentUsage = "usage: co deployment list OWNER/REPO\n       co deployment configure OWNER/REPO ENV --file POLICY.json [--reauth-file PATH]\n       co deployment set-secret OWNER/REPO NAME [--environment ENV] [--value-file PATH] [--reauth-file PATH]\n       co deployment approve OWNER/REPO ID [--reauth-file PATH]\n       co deployment rollback OWNER/REPO ID [--reauth-file PATH]"
+const deploymentUsage = "usage: toasty deployment list OWNER/REPO\n       toasty deployment configure OWNER/REPO ENV --file POLICY.json [--reauth-file PATH]\n       toasty deployment set-secret OWNER/REPO NAME [--environment ENV] [--value-file PATH] [--reauth-file PATH]\n       toasty deployment approve OWNER/REPO ID [--reauth-file PATH]\n       toasty deployment rollback OWNER/REPO ID [--reauth-file PATH]"
 
 type deploymentCommand struct {
 	Action, Owner, Repo, Subject string
@@ -124,7 +124,7 @@ func runDeployment(args []string, stdin io.Reader, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if _, present := os.LookupEnv("CO_AGENT_ID"); present {
+	if _, present := lookupEnv("AGENT_ID"); present {
 		return errors.New("deployment management requires an explicit human session, not agent mode")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

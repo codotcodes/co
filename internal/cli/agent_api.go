@@ -61,7 +61,7 @@ func agentRepositoryView(spec string, stdout io.Writer) error {
 
 func attestAgentCommits(args []string, stdout io.Writer) error {
 	if len(args) < 2 || len(args) > 101 {
-		return errors.New("usage: CO_AGENT_ID=<id> co agent attest <owner/repo> <commit-oid>... (up to 100 explicit commits)")
+		return errors.New("usage: TOASTY_AGENT_ID=<id> toasty agent attest <owner/repo> <commit-oid>... (up to 100 explicit commits)")
 	}
 	owner, repo, err := repositorySpec(args[0])
 	if err != nil {
@@ -82,7 +82,7 @@ func attestAgentCommits(args []string, stdout io.Writer) error {
 		return err
 	}
 	if agent == nil {
-		return errors.New("set CO_AGENT_ID to the registered agent that worked on these commits")
+		return errors.New("set TOASTY_AGENT_ID to the registered agent that worked on these commits")
 	}
 	config, err := loadConfig()
 	if err != nil {

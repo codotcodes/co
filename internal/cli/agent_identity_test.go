@@ -72,7 +72,7 @@ func TestCompiledAgentIdentityRustParity(t *testing.T) {
 				mu.Lock()
 				calls = nil
 				mu.Unlock()
-				result := invoke(t, binary, root, args, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL})
+				result := invoke(t, binary, root, args, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL})
 				data, err := os.ReadFile(path)
 				if err != nil {
 					t.Fatal(err)
@@ -102,8 +102,8 @@ func TestCompiledAgentIdentityRustParity(t *testing.T) {
 
 func TestRememberAgentMergesAndRejectsChangedSession(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
-	t.Setenv("CO_CONFIG_DIR", filepath.Dir(path))
-	config := fullConfig("https://api.co.codes")
+	t.Setenv("TOASTY_CONFIG_DIR", filepath.Dir(path))
+	config := fullConfig("https://api.toasty.sh")
 	writeConfigFixture(t, path, config)
 	original, err := loadConfig()
 	if err != nil {
@@ -163,7 +163,7 @@ func TestAgentRegistrationBindingRedirectAndPrivateResponse(t *testing.T) {
 	}))
 	defer server.Close()
 	config := fullConfig(server.URL)
-	t.Setenv("CO_API_URL", server.URL)
+	t.Setenv("TOASTY_API_URL", server.URL)
 	for _, scenario := range []string{"redirect", "private", "error", "invalid"} {
 		mode = scenario
 		before := calls
@@ -172,7 +172,7 @@ func TestAgentRegistrationBindingRedirectAndPrivateResponse(t *testing.T) {
 			t.Fatal("registration boundary failed", scenario, err)
 		}
 	}
-	config["api_url"] = json.RawMessage(`"https://api.co.codes"`)
+	config["api_url"] = json.RawMessage(`"https://api.toasty.sh"`)
 	before := calls
 	if _, err := registerAgentRemote(context.Background(), config, "name"); err == nil || calls != before {
 		t.Fatal("cross-API session sent")

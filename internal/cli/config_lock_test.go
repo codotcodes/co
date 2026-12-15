@@ -84,7 +84,7 @@ func TestRustAndGoConfigLocksInteroperate(t *testing.T) {
 	}()
 	done := make(chan observation, 1)
 	go func() {
-		done <- invoke(t, rust, filepath.Dir(path), []string{"logout"}, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL})
+		done <- invoke(t, rust, filepath.Dir(path), []string{"logout"}, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL})
 	}()
 	select {
 	case <-requested:

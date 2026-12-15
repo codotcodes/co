@@ -156,9 +156,9 @@ func TestRunnerEnrollmentLockProtectsCleanup(t *testing.T) {
 	}
 	root := t.TempDir()
 	prepareRunnerJobFixture(t, root, "normal")
-	t.Setenv("CO_CONFIG_DIR", root)
+	t.Setenv("TOASTY_CONFIG_DIR", root)
 	clean := filepath.Join(root, "cleanup")
-	t.Setenv("CO_STEP_CLEAN", clean)
+	t.Setenv("TOASTY_STEP_CLEAN", clean)
 	first, err := prepareConnectedRunner(context.Background(), "machine", io.Discard)
 	if err != nil {
 		t.Fatal(err)
@@ -169,7 +169,7 @@ func TestRunnerEnrollmentLockProtectsCleanup(t *testing.T) {
 		t.Fatal("second runner acquired the enrollment lock")
 	}
 	data, _ := os.ReadFile(clean)
-	if strings.Count(string(data), "io.co.codes.machine=machine") != 1 {
+	if strings.Count(string(data), "io.toasty.sh.machine=machine") != 1 {
 		t.Fatal("second runner cleaned up containers before acquiring the lock")
 	}
 	first.Close()
@@ -252,7 +252,7 @@ func TestCompiledConnectedRunnerRustParity(t *testing.T) {
 		mu.Unlock()
 		command := exec.Command(binary, "machine", "run", "machine")
 		command.Dir = root
-		command.Env = runnerEnvironment(map[string]string{"CO_CONFIG_DIR": filepath.Dir(profile), "CO_API_URL": api})
+		command.Env = runnerEnvironment(map[string]string{"TOASTY_CONFIG_DIR": filepath.Dir(profile), "TOASTY_API_URL": api})
 		var stdout, stderr bytes.Buffer
 		command.Stdout, command.Stderr = &stdout, &stderr
 		if err := command.Start(); err != nil {

@@ -26,19 +26,36 @@ func (config configuration) stringValue(name string) *string {
 }
 
 func configPath() (string, error) {
-	if root := os.Getenv("CO_CONFIG_DIR"); root != "" {
+	if root := getenv("CONFIG_DIR"); root != "" {
 		return filepath.Join(root, "config.json"), nil
 	}
 	if root, present := os.LookupEnv("XDG_CONFIG_HOME"); present {
-		return filepath.Join(root, "co", "config.json"), nil
+		return withLegacyConfig(filepath.Join(root, "toasty", "config.json")), nil
 	}
-	return defaultConfigPath()
+	path, err := defaultConfigPath()
+	if err != nil {
+		return "", err
+	}
+	return withLegacyConfig(path), nil
+}
+
+// withLegacyConfig keeps using a configuration directory from before the rename, named
+// co, until a toasty one exists, so existing sign-ins and grants keep working.
+func withLegacyConfig(path string) string {
+	if _, err := os.Stat(filepath.Dir(path)); err == nil {
+		return path
+	}
+	legacy := filepath.Join(filepath.Dir(filepath.Dir(path)), "co", "config.json")
+	if _, err := os.Stat(filepath.Dir(legacy)); err == nil {
+		return legacy
+	}
+	return path
 }
 
 func effectiveAPI(config configuration) string {
-	api, present := os.LookupEnv("CO_API_URL")
+	api, present := lookupEnv("API_URL")
 	if !present {
-		api = "https://api.co.codes"
+		api = "https://api.toasty.sh"
 		if stored := config.stringValue("api_url"); stored != nil {
 			api = *stored
 		}

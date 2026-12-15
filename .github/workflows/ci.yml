@@ -49,7 +49,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: windows-runtime-evidence
-          path: ${{ runner.temp }}/co-test-*/*.log
+          path: ${{ runner.temp }}/toasty-test-*/*.log
           if-no-files-found: warn
 
   installer:
@@ -78,12 +78,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - run: brew tap codotcodes/co "$GITHUB_WORKSPACE"
-      - run: brew install codotcodes/co/co
-      - run: brew test codotcodes/co/co
-      - run: brew reinstall codotcodes/co/co
+      - run: brew tap toastydotsh/toasty "$GITHUB_WORKSPACE"
+      # The tap formula tracks the latest published release, which still ships co until the
+      # first toasty release adds Formula/toasty.rb.
+      - run: brew install toastydotsh/toasty/co
+      - run: brew test toastydotsh/toasty/co
+      - run: brew reinstall toastydotsh/toasty/co
       - run: co version
-      - run: brew uninstall codotcodes/co/co
+      - run: brew uninstall toastydotsh/toasty/co
 
   packages:
     runs-on: blacksmith-8vcpu-ubuntu-2404
@@ -93,10 +95,10 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.47.0
-      - run: sh scripts/build.sh x86_64-unknown-linux-musl build/co
+      - run: sh scripts/build.sh x86_64-unknown-linux-musl build/toasty
       - run: |
           version="$(sh scripts/version.sh)"
-          sh scripts/package-linux.sh "$version" x86_64-unknown-linux-musl build/co dist
+          sh scripts/package-linux.sh "$version" x86_64-unknown-linux-musl build/toasty dist
           sh scripts/test-packages.sh dist "$version"
 
   nix:
@@ -106,7 +108,8 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v23
       - run: nix flake check
       - run: nix build
-      - run: ./result/bin/co version
+      - run: ./result/bin/toasty version
+      - run: ./result/bin/tsy version
 
   windows-packages:
     needs: go
@@ -118,13 +121,13 @@ jobs:
         with:
           go-version-file: go.mod
       - shell: bash
-        run: sh scripts/build.sh x86_64-pc-windows-msvc build/co.exe
+        run: sh scripts/build.sh x86_64-pc-windows-msvc build/toasty.exe
       - name: Build and test the exact native Windows archive
         run: |
           $version = (Select-String '^var Version = "([^"]+)"' internal/cli/version.go).Matches[0].Groups[1].Value
           python scripts/test-windows-packages.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python scripts/windows-packages.py archive $version build/co.exe $env:GITHUB_SHA dist
+          python scripts/windows-packages.py archive $version build/toasty.exe $env:GITHUB_SHA dist
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-windows-managers.ps1 -Version $version
       - if: always()
@@ -133,7 +136,7 @@ jobs:
           name: windows-package-evidence
           path: |
             dist/*
-            ${{ runner.temp }}/co-packages-*/*.log
-            ${{ runner.temp }}/co-packages-*/new/**
-            ${{ runner.temp }}/co-packages-*/feed/*.nupkg
+            ${{ runner.temp }}/toasty-packages-*/*.log
+            ${{ runner.temp }}/toasty-packages-*/new/**
+            ${{ runner.temp }}/toasty-packages-*/feed/*.nupkg
           if-no-files-found: warn

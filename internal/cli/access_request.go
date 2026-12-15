@@ -19,7 +19,7 @@ import (
 	"unicode/utf8"
 )
 
-const accessRequestUsage = "usage: co access request [--agent <id-or-name>] [--push] [--ttl <seconds>] [--reason <text>] <owner/repo>"
+const accessRequestUsage = "usage: toasty access request [--agent <id-or-name>] [--push] [--ttl <seconds>] [--reason <text>] <owner/repo>"
 
 type accessRequestCommand struct {
 	Spec   string
@@ -211,7 +211,7 @@ func submitAgentAccess(ctx context.Context, command accessRequestCommand, stdout
 		return err
 	}
 	if effectiveAPI(config) != profileAPI(config) {
-		return errors.New("agent request API does not match this profile; use the matching CO_CONFIG_DIR and CO_API_URL")
+		return errors.New("agent request API does not match this profile; use the matching TOASTY_CONFIG_DIR and TOASTY_API_URL")
 	}
 	agent, err := resolveRequestAgent(ctx, config, command.Agent, stdout)
 	if err != nil {
@@ -298,7 +298,7 @@ func matchingSubmission(config configuration, desired agentSubmission) (*agentSu
 	for _, candidate := range submissions {
 		if candidate.AgentID == desired.AgentID && candidate.Owner == desired.Owner && candidate.Repo == desired.Repo && reflect.DeepEqual(candidate.Operations, desired.Operations) && candidate.TTL == desired.TTL && reflect.DeepEqual(candidate.Reason, desired.Reason) {
 			if selected != nil {
-				return nil, errors.New("multiple matching pending submissions; use a separate local co config per agent")
+				return nil, errors.New("multiple matching pending submissions; use a separate local toasty config per agent")
 			}
 			if !cleanCredential(candidate.Capability) || !cleanCredential(candidate.Idempotency) {
 				return nil, errors.New("invalid pending submission")
@@ -393,7 +393,7 @@ func transitionAgentSubmission(ctx context.Context, original configuration, subm
 				var candidate pendingAgentRequest
 				_ = json.Unmarshal(raw, &candidate)
 				if candidate.ID == pending.ID {
-					return errors.New("pending request already exists; run `co access wait` to resume")
+					return errors.New("pending request already exists; run `toasty access wait` to resume")
 				}
 			}
 			raw, _ := json.Marshal(pending)

@@ -25,9 +25,9 @@ func parseRepositoryGit(args []string, clone bool, config configuration) (reposi
 		command.Upstream = *upstream
 	}
 	command.JJ = string(config["jj"]) == "true"
-	name, usage := "link", "usage: co link [-u <name>] [--jj] <owner/repo>"
+	name, usage := "link", "usage: toasty link [-u <name>] [--jj] <owner/repo>"
 	if clone {
-		name, usage = "clone", "usage: co clone [-u <name>] [--jj] <owner/repo> [directory]"
+		name, usage = "clone", "usage: toasty clone [-u <name>] [--jj] <owner/repo> [directory]"
 	}
 	options := true
 	var positionals []string
@@ -109,7 +109,7 @@ func repositoryGit(args []string, clone bool, stdin io.Reader, stdout, stderr io
 		return err
 	}
 	if !utf8.ValidString(executable) {
-		return errors.New("the co executable path is not valid UTF-8")
+		return errors.New("the toasty executable path is not valid UTF-8")
 	}
 	if runtime.GOOS == "windows" {
 		executable = windowsGitShellPath(executable)
@@ -245,7 +245,7 @@ func gitRepositoryRoot() (string, error) {
 func credentialHelperExecutable() (string, error) {
 	executable, err := os.Executable()
 	if err != nil {
-		return "", fmt.Errorf("unable to locate the co executable: %s", processError(err))
+		return "", fmt.Errorf("unable to locate the toasty executable: %s", processError(err))
 	}
 	resolved, err := filepath.EvalSymlinks(executable)
 	if err != nil {

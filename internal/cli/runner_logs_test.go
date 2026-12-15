@@ -19,7 +19,7 @@ import (
 
 func runnerLogOracle(t *testing.T, input, actual any) {
 	t.Helper()
-	binary := os.Getenv("CO_TEST_RUST_RUNNER_LOGS_BINARY")
+	binary := os.Getenv("TOASTY_TEST_RUST_RUNNER_LOGS_BINARY")
 	if binary == "" {
 		return
 	}

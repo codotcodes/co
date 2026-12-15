@@ -11,7 +11,7 @@ import (
 )
 
 func TestRunnerAssignmentCompiledRustValidation(t *testing.T) {
-	binary := os.Getenv("CO_TEST_RUST_RUNNER_BINARY")
+	binary := os.Getenv("TOASTY_TEST_RUST_RUNNER_BINARY")
 	if binary == "" {
 		t.Skip("set the frozen Rust runner validation probe")
 	}
@@ -20,7 +20,7 @@ func TestRunnerAssignmentCompiledRustValidation(t *testing.T) {
 		job  map[string]any
 		api  string
 	}
-	base := map[string]any{"id": "job", "assignmentToken": "assignment", "checkoutUrl": "https://git.co.codes/owner/repo.git", "commitOid": strings.Repeat("a", 40), "steps": []any{map[string]any{"name": "build", "run": "true"}}, "vcpus": 1, "ramMiB": 256}
+	base := map[string]any{"id": "job", "assignmentToken": "assignment", "checkoutUrl": "https://git.toasty.sh/owner/repo.git", "commitOid": strings.Repeat("a", 40), "steps": []any{map[string]any{"name": "build", "run": "true"}}, "vcpus": 1, "ramMiB": 256}
 	var fixtures []fixture
 	add := func(name string, mutate func(map[string]any), api string) {
 		raw, _ := json.Marshal(base)
@@ -31,22 +31,22 @@ func TestRunnerAssignmentCompiledRustValidation(t *testing.T) {
 		}
 		fixtures = append(fixtures, fixture{name, job, api})
 	}
-	api := "https://api.co.codes"
+	api := "https://api.toasty.sh"
 	add("minimal", nil, api)
 	for _, field := range []string{"id", "assignmentToken", "checkoutUrl", "commitOid", "steps", "vcpus", "ramMiB"} {
 		add("missing-"+field, func(job map[string]any) { delete(job, field) }, api)
 		add("null-"+field, func(job map[string]any) { job[field] = nil }, api)
 	}
-	for _, origin := range []string{"https://evil.invalid/repo.git", "https://git.co.codes:444/repo.git", "https://git.co.codes:443/repo.git", "https://co.codes/repo.git", "http://git.co.codes/repo.git", "https://git.co.codes/repo", "https://git.co.codes/repo.git?", "https://git.co.codes/repo.git#", "https://user@getter.invalid/repo.git", "file:///repo.git", "https://git.codevved.com/repo.git"} {
+	for _, origin := range []string{"https://evil.invalid/repo.git", "https://git.toasty.sh:444/repo.git", "https://git.toasty.sh:443/repo.git", "https://toasty.sh/repo.git", "http://git.toasty.sh/repo.git", "https://git.toasty.sh/repo", "https://git.toasty.sh/repo.git?", "https://git.toasty.sh/repo.git#", "https://user@getter.invalid/repo.git", "file:///repo.git", "https://git.toasty.codes/repo.git"} {
 		add("checkout-"+origin, func(job map[string]any) { job["checkoutUrl"] = origin }, api)
 	}
-	add("staging", func(job map[string]any) { job["checkoutUrl"] = "https://git.codevved.com/repo.git" }, "https://api.codevved.com")
+	add("staging", func(job map[string]any) { job["checkoutUrl"] = "https://git.toasty.codes/repo.git" }, "https://api.toasty.codes")
 	add("localhost", func(job map[string]any) { job["checkoutUrl"] = "http://127.0.0.1:1234/repo.git" }, "http://api.co.localhost")
 	add("localhost-foreign", func(job map[string]any) { job["checkoutUrl"] = "http://other.localhost/repo.git" }, "http://api.co.localhost")
 	for _, oid := range []string{strings.Repeat("a", 39), strings.Repeat("a", 41), strings.Repeat("a", 64), strings.Repeat("a", 65), strings.Repeat("A", 40), strings.Repeat("g", 40)} {
 		add("oid-"+oid, func(job map[string]any) { job["commitOid"] = oid }, api)
 	}
-	for _, env := range []map[string]any{{"TOKEN": "secret"}, {"HOME": "bad"}, {"CO_TOKEN": "bad"}, {"LD_PRELOAD": "bad"}, {"1BAD": "bad"}, {"TOKEN": nil}, {"TOKEN": strings.Repeat("x", 16385)}} {
+	for _, env := range []map[string]any{{"TOKEN": "secret"}, {"HOME": "bad"}, {"TOASTY_TOKEN": "bad"}, {"LD_PRELOAD": "bad"}, {"1BAD": "bad"}, {"TOKEN": nil}, {"TOKEN": strings.Repeat("x", 16385)}} {
 		add("environment", func(job map[string]any) { job["environment"] = env }, api)
 	}
 	add("secret-present", func(job map[string]any) {
@@ -109,26 +109,26 @@ func TestRunnerAssignmentCompiledRustValidation(t *testing.T) {
 }
 
 func TestRunnerAssignmentRejectsCredentialAndPathAmbiguity(t *testing.T) {
-	job := runnerAssignment{ID: "job", Token: "assignment", CheckoutURL: "https://git.co.codes/owner/repo.git", CommitOID: strings.Repeat("a", 40), VCPUs: 1, RAMMiB: 256}
-	if !validRunnerAssignment(job, "https://api.co.codes") {
+	job := runnerAssignment{ID: "job", Token: "assignment", CheckoutURL: "https://git.toasty.sh/owner/repo.git", CommitOID: strings.Repeat("a", 40), VCPUs: 1, RAMMiB: 256}
+	if !validRunnerAssignment(job, "https://api.toasty.sh") {
 		t.Fatal("valid minimal assignment rejected")
 	}
 	for _, id := range []string{"../job", "job?x", "", "job\n"} {
 		copy := job
 		copy.ID = id
-		if validRunnerAssignment(copy, "https://api.co.codes") {
+		if validRunnerAssignment(copy, "https://api.toasty.sh") {
 			t.Fatal("unsafe job identity accepted")
 		}
 	}
 	job.Token = "assignment\nother"
-	if validRunnerAssignment(job, "https://api.co.codes") {
+	if validRunnerAssignment(job, "https://api.toasty.sh") {
 		t.Fatal("unsafe assignment credential accepted")
 	}
 	job.Token = "assignment"
 	job.Environment = map[string]string{"TOKEN": "private-value"}
 	job.SecretValues = []string{"private-value"}
 	job.Steps = []runnerStep{{Name: "private-value", Run: "true"}}
-	if validRunnerAssignment(job, "https://api.co.codes") {
+	if validRunnerAssignment(job, "https://api.toasty.sh") {
 		t.Fatal("step metadata could expose a private environment value")
 	}
 }

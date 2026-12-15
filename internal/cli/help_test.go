@@ -21,7 +21,7 @@ func TestCompiledTopLevelArgumentsMatchRust(t *testing.T) {
 		{"secret"}, {"secret", "help"}, {"secret", "set", "help"}, {"deployment"}, {"deployment", "help"},
 	} {
 		writeConfigFixture(t, profile, configuration{})
-		env := []string{"CO_CONFIG_DIR=" + filepath.Dir(profile)}
+		env := []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(profile)}
 		want := invoke(t, rust, root, args, env)
 		writeConfigFixture(t, profile, configuration{})
 		actual := invoke(t, goBinary, root, args, env)

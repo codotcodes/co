@@ -26,7 +26,7 @@ func TestCompiledConfigDefaultsAndValidation(t *testing.T) {
 		var wantConfig any
 		for index, binary := range []string{rust, goBinary} {
 			writeFixture(t, path, source, 0600)
-			result := invoke(t, binary, root, []string{"logout"}, []string{"CO_CONFIG_DIR=" + filepath.Dir(path)})
+			result := invoke(t, binary, root, []string{"logout"}, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path)})
 			if result.Code != 0 {
 				t.Fatal(result)
 			}
@@ -52,8 +52,8 @@ func TestCompiledConfigDefaultsAndValidation(t *testing.T) {
 	for index, source := range invalid {
 		for _, binary := range []string{rust, goBinary} {
 			writeFixture(t, path, source, 0600)
-			result := invoke(t, binary, root, []string{"logout"}, []string{"CO_CONFIG_DIR=" + filepath.Dir(path)})
-			if result.Code != 1 || !strings.HasPrefix(result.Stderr, "co: invalid config ") {
+			result := invoke(t, binary, root, []string{"logout"}, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path)})
+			if result.Code != 1 || !strings.HasPrefix(result.Stderr, "toasty: invalid config ") {
 				t.Fatalf("invalid config case %d accepted or misclassified by %s: %+v", index, binary, result)
 			}
 			stored, err := os.ReadFile(path)

@@ -60,7 +60,7 @@ func TestCompiledSessionRustParity(t *testing.T) {
 			var expectedConfig any
 			for index, binary := range []string{rust, goBinary} {
 				writeConfigFixture(t, path, config)
-				actual := invoke(t, binary, root, []string{test.command}, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL + "///", "CO_AGENT_ID=unrelated-agent"})
+				actual := invoke(t, binary, root, []string{test.command}, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL + "///", "TOASTY_AGENT_ID=unrelated-agent"})
 				data, err := os.ReadFile(path)
 				if err != nil {
 					t.Fatal(err)
@@ -126,7 +126,7 @@ func TestSessionRedirectConfinementAgainstRustBaseline(t *testing.T) {
 	}))
 	defer origin.Close()
 	writeConfigFixture(t, path, fullConfig(origin.URL))
-	compare(t, rust, goBinary, root, []string{"whoami"}, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + origin.URL})
+	compare(t, rust, goBinary, root, []string{"whoami"}, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + origin.URL})
 	mu.Lock()
 	defer mu.Unlock()
 	if len(observed) != 4 {
@@ -154,7 +154,7 @@ func TestLogoutPreservesConcurrentNewSessionAndProfile(t *testing.T) {
 		writer.WriteHeader(200)
 	}))
 	defer server.Close()
-	t.Setenv("CO_API_URL", server.URL)
+	t.Setenv("TOASTY_API_URL", server.URL)
 	writeConfigFixture(t, path, fullConfig(server.URL))
 	done := make(chan error, 1)
 	go func() { done <- logout(io.Discard, io.Discard) }()
@@ -190,7 +190,7 @@ func TestInvalidConfigAndResponseDoNotLeakSecrets(t *testing.T) {
 		io.WriteString(writer, "broken fixture-secret JSON")
 	}))
 	defer server.Close()
-	t.Setenv("CO_API_URL", server.URL)
+	t.Setenv("TOASTY_API_URL", server.URL)
 	writeConfigFixture(t, path, fullConfig(server.URL))
 	if err := whoami(io.Discard); err == nil || !strings.HasPrefix(err.Error(), "invalid API response:") || strings.Contains(err.Error(), "fixture-secret") {
 		t.Fatal("invalid API response did not fail privately")
@@ -203,8 +203,8 @@ func TestInvalidConfigAndResponseDoNotLeakSecrets(t *testing.T) {
 
 func TestLogoutPreservesConcurrentAPIBinding(t *testing.T) {
 	path := isolatedConfig(t)
-	t.Setenv("CO_API_URL", "")
-	os.Unsetenv("CO_API_URL")
+	t.Setenv("TOASTY_API_URL", "")
+	os.Unsetenv("TOASTY_API_URL")
 	started, release := make(chan struct{}), make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		close(started)

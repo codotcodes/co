@@ -19,48 +19,48 @@ const fixturePodman = `#!/usr/bin/env python3
 import hashlib,json,os,pathlib,subprocess,sys,time
 args=sys.argv[1:]
 if args[0]=='rm':
- if os.environ.get('CO_STEP_CLEAN'):
-  with open(os.environ['CO_STEP_CLEAN'],'a') as output:output.write(json.dumps(args)+'\n')
+ if os.environ.get('TOASTY_STEP_CLEAN'):
+  with open(os.environ['TOASTY_STEP_CLEAN'],'a') as output:output.write(json.dumps(args)+'\n')
  sys.exit(0)
 if args[0]=='image':
- print('1' if os.environ['CO_STEP_CASE']=='cache' else '0');sys.exit(0)
+ print('1' if os.environ['TOASTY_STEP_CASE']=='cache' else '0');sys.exit(0)
 if args[0]=='info':
- print('false' if os.environ['CO_STEP_CASE']=='no-network' else 'true');sys.exit(0)
+ print('false' if os.environ['TOASTY_STEP_CASE']=='no-network' else 'true');sys.exit(0)
 if args[0]=='stop':
- pathlib.Path(os.environ['CO_STEP_STOP']).write_text('stopped');sys.exit(0)
+ pathlib.Path(os.environ['TOASTY_STEP_STOP']).write_text('stopped');sys.exit(0)
 volumes={}
 for arg in args:
  if arg.startswith('--volume='):
   host,guest,options=arg[len('--volume='):].rsplit(':',2);volumes[guest]=(host,options)
-environment=pathlib.Path(volumes['/run/co-environment.sh'][0]).read_text()
-private=os.environ.get('CO_STEP_PRIVATE','')
+environment=pathlib.Path(volumes['/run/toasty-environment.sh'][0]).read_text()
+private=os.environ.get('TOASTY_STEP_PRIVATE','')
 assert not private or all(private not in arg for arg in args)
 assert not private or os.environ.get('TOKEN')!=private
 assert not private or private in environment
-required=['--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--pids-limit=256','--userns=keep-id','--memory=256m','--memory-swap=256m','--cpus=1','--label=io.co.codes.machine=machine']
+required=['--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--pids-limit=256','--userns=keep-id','--memory=256m','--memory-swap=256m','--cpus=1','--label=io.toasty.sh.machine=machine']
 assert all(value in args for value in required)
 if '/inputs' in volumes:
  assert pathlib.Path(volumes['/inputs'][0],'src','input').read_text()=='verified input'
-if '/run/co-step.json' in volumes:
- payload=json.loads(pathlib.Path(volumes['/run/co-step.json'][0]).read_text())
+if '/run/toasty-step.json' in volumes:
+ payload=json.loads(pathlib.Path(volumes['/run/toasty-step.json'][0]).read_text())
  assert payload['env']['GITHUB_SHA']=='a'*40 and payload['shell']=='bash'
- for guest in ['/run/command_files.mjs','/run/co-action.mjs','/run/cache_runtime.mjs']:
+ for guest in ['/run/command_files.mjs','/run/toasty-action.mjs','/run/cache_runtime.mjs']:
   assert pathlib.Path(volumes[guest][0]).stat().st_size>100
-if '/run/co-action-output' in volumes:
- pathlib.Path(volumes['/run/co-action-output'][0],'outputs.json').write_text(json.dumps({'url':'https://site.invalid','version_id':private}))
-pathlib.Path(os.environ['CO_STEP_CALLED']).write_text('called')
-if os.environ['CO_STEP_CASE']=='cancel':
+if '/run/toasty-action-output' in volumes:
+ pathlib.Path(volumes['/run/toasty-action-output'][0],'outputs.json').write_text(json.dumps({'url':'https://site.invalid','version_id':private}))
+pathlib.Path(os.environ['TOASTY_STEP_CALLED']).write_text('called')
+if os.environ['TOASTY_STEP_CASE']=='cancel':
  time.sleep(10)
 sys.stdout.write('before sec');sys.stdout.flush();time.sleep(0.01)
 sys.stdout.write('ret after\n');sys.stdout.flush()
-sys.exit(7 if os.environ['CO_STEP_CASE']=='failure' else 0)
+sys.exit(7 if os.environ['TOASTY_STEP_CASE']=='failure' else 0)
 `
 
 func TestRunnerStepMatchesCompiledRust(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("Linux process/container-launch fixtures")
 	}
-	binary := os.Getenv("CO_TEST_RUST_RUNNER_STEP_BINARY")
+	binary := os.Getenv("TOASTY_TEST_RUST_RUNNER_STEP_BINARY")
 	if binary == "" {
 		t.Skip("set the frozen retained Rust step probe")
 	}
@@ -77,10 +77,10 @@ func TestRunnerStepMatchesCompiledRust(t *testing.T) {
 			called := filepath.Join(root, "called")
 			t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 			t.Setenv("TMPDIR", root)
-			t.Setenv("CO_STEP_CASE", scenario)
-			t.Setenv("CO_STEP_CALLED", called)
-			t.Setenv("CO_STEP_STOP", filepath.Join(root, "stopped"))
-			t.Setenv("CO_STEP_PRIVATE", "secret")
+			t.Setenv("TOASTY_STEP_CASE", scenario)
+			t.Setenv("TOASTY_STEP_CALLED", called)
+			t.Setenv("TOASTY_STEP_STOP", filepath.Join(root, "stopped"))
+			t.Setenv("TOASTY_STEP_PRIVATE", "secret")
 			checkout, runtimeRoot := filepath.Join(root, "checkout"), filepath.Join(root, "runtime")
 			if err := os.Mkdir(checkout, 0700); err != nil {
 				t.Fatal(err)
@@ -104,7 +104,7 @@ func TestRunnerStepMatchesCompiledRust(t *testing.T) {
 			case "no-network", "outbound":
 				step["actionNetwork"] = "outbound"
 			}
-			jobData := map[string]any{"id": "job", "assignmentToken": "assignment", "checkoutUrl": "https://git.co.codes/owner/repo.git", "commitOid": strings.Repeat("a", 40), "scope": "owner", "steps": []any{step}, "vcpus": 1, "ramMiB": 256, "environment": map[string]string{}, "secretValues": []string{"secret"}}
+			jobData := map[string]any{"id": "job", "assignmentToken": "assignment", "checkoutUrl": "https://git.toasty.sh/owner/repo.git", "commitOid": strings.Repeat("a", 40), "scope": "owner", "steps": []any{step}, "vcpus": 1, "ramMiB": 256, "environment": map[string]string{}, "secretValues": []string{"secret"}}
 			raw, _ := json.Marshal(jobData)
 			job, err := decodeRunnerAssignment(raw)
 			if err != nil {
@@ -138,7 +138,7 @@ func TestRunnerStepMatchesCompiledRust(t *testing.T) {
 			}
 			entries, _ := os.ReadDir(root)
 			for _, entry := range entries {
-				if strings.HasPrefix(entry.Name(), "co-step-") {
+				if strings.HasPrefix(entry.Name(), "toasty-step-") {
 					t.Fatal("step left private temporary inputs behind")
 				}
 			}
@@ -160,10 +160,10 @@ func TestRunnerStepCancellationStopsContainerAndDrains(t *testing.T) {
 	writeFixture(t, filepath.Join(bin, "podman"), strings.Replace(fixturePodman, "#!/usr/bin/env python3", "#!"+python, 1), 0500)
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	t.Setenv("TMPDIR", root)
-	t.Setenv("CO_STEP_CASE", "cancel")
-	t.Setenv("CO_STEP_CALLED", filepath.Join(root, "called"))
-	t.Setenv("CO_STEP_STOP", filepath.Join(root, "stopped"))
-	t.Setenv("CO_STEP_PRIVATE", "secret")
+	t.Setenv("TOASTY_STEP_CASE", "cancel")
+	t.Setenv("TOASTY_STEP_CALLED", filepath.Join(root, "called"))
+	t.Setenv("TOASTY_STEP_STOP", filepath.Join(root, "stopped"))
+	t.Setenv("TOASTY_STEP_PRIVATE", "secret")
 	job := runnerAssignment{ID: "job", MachineID: "machine", Token: "assignment", VCPUs: 1, RAMMiB: 256, Environment: map[string]string{"TOKEN": "secret"}, SecretValues: []string{"secret"}}
 	ctx, cancel := context.WithTimeout(context.Background(), 400*time.Millisecond)
 	defer cancel()

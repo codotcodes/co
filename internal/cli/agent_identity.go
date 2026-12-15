@@ -27,7 +27,7 @@ func listAgents(stdout io.Writer) error {
 		return errors.New("invalid stored agents")
 	}
 	if len(agents) == 0 {
-		_, err = fmt.Fprintln(stdout, "No local agents. Run `co agent register <name>`.")
+		_, err = fmt.Fprintln(stdout, "No local agents. Run `toasty agent register <name>`.")
 		return err
 	}
 	for _, agent := range agents {
@@ -60,16 +60,16 @@ func profileAPI(config configuration) string {
 	if value := config.stringValue("api_url"); value != nil {
 		return strings.TrimRight(*value, "/")
 	}
-	return "https://api.co.codes"
+	return "https://api.toasty.sh"
 }
 
 func agentHumanCredential(config configuration) (*apiCredential, error) {
 	token := config.stringValue("session_token")
 	if token == nil {
-		return nil, errors.New("not signed in; run `co login` and have a human authorize this machine")
+		return nil, errors.New("not signed in; run `toasty login` and have a human authorize this machine")
 	}
 	if effectiveAPI(config) != profileAPI(config) {
-		return nil, errors.New("profile contains credentials for another API; use a separate CO_CONFIG_DIR")
+		return nil, errors.New("profile contains credentials for another API; use a separate TOASTY_CONFIG_DIR")
 	}
 	return &apiCredential{scheme: "Bearer", secret: *token, scoped: true}, nil
 }

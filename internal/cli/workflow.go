@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const workflowUsage = "usage: co workflow check [FILE]"
+const workflowUsage = "usage: toasty workflow check [FILE]"
 const checkerUnavailable = "workflow checker unavailable; install @cocodes/workflows in this repository and run from its root"
 
 func runWorkflow(args []string, stdin io.Reader, stdout, stderr io.Writer) error {

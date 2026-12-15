@@ -130,7 +130,7 @@ func executeRunnerJob(ctx context.Context, machine machineIdentity, job runnerAs
 	var publications []runnerCachePublication
 	artifactFailed := false
 	run := func() error {
-		root, err := os.MkdirTemp("", "co-job-")
+		root, err := os.MkdirTemp("", "toasty-job-")
 		if err != nil {
 			return errors.New("unable to create workspace")
 		}
@@ -139,13 +139,13 @@ func executeRunnerJob(ctx context.Context, machine machineIdentity, job runnerAs
 			return err
 		}
 		image := runnerDefaultImage
-		if selected, present := os.LookupEnv("CO_MACHINE_IMAGE"); present {
+		if selected, present := lookupEnv("MACHINE_IMAGE"); present {
 			image = selected
 		}
 		if !containsRunnerImageDigest(image) {
-			return errors.New("CO_MACHINE_IMAGE must be pinned by digest")
+			return errors.New("TOASTY_MACHINE_IMAGE must be pinned by digest")
 		}
-		runtimeRoot, err := os.MkdirTemp("", "co-runtime-")
+		runtimeRoot, err := os.MkdirTemp("", "toasty-runtime-")
 		if err != nil {
 			return errors.New("unable to create job runtime")
 		}
@@ -157,7 +157,7 @@ func executeRunnerJob(ctx context.Context, machine machineIdentity, job runnerAs
 				cacheStep = cacheStep || step.Cache
 			}
 			if cacheStep {
-				root, present := os.LookupEnv("CO_MACHINE_CACHE_DIR")
+				root, present := lookupEnv("MACHINE_CACHE_DIR")
 				if !present {
 					if path, err := configPath(); err == nil {
 						root = filepath.Join(filepath.Dir(path), "runner-cache")

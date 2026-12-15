@@ -40,8 +40,8 @@ test("parses bounded single and multiline command files without evaluating text"
 });
 
 test("state persists across steps and remains isolated between jobs", async () => {
-  const root = mkdtempSync(join(tmpdir(), "co-commands-"));
-  const other = mkdtempSync(join(tmpdir(), "co-commands-"));
+  const root = mkdtempSync(join(tmpdir(), "toasty-commands-"));
+  const other = mkdtempSync(join(tmpdir(), "toasty-commands-"));
   try {
     assert.equal(
       await runStep({
@@ -75,7 +75,7 @@ test("state persists across steps and remains isolated between jobs", async () =
 });
 
 test("command files never follow symlinks", () => {
-  const root = mkdtempSync(join(tmpdir(), "co-commands-"));
+  const root = mkdtempSync(join(tmpdir(), "toasty-commands-"));
   try {
     writeFileSync(join(root, "target"), "x=y");
     symlinkSync(join(root, "target"), join(root, "link"));
@@ -86,7 +86,7 @@ test("command files never follow symlinks", () => {
 });
 
 test("dynamic masks hide values and survive subsequent steps", () => {
-  const root = mkdtempSync(join(tmpdir(), "co-masks-"));
+  const root = mkdtempSync(join(tmpdir(), "toasty-masks-"));
   try {
     const module = new URL(
       "../internal/cli/runtime/command_files.mjs",
@@ -106,14 +106,14 @@ test("dynamic masks hide values and survive subsequent steps", () => {
 });
 
 test("dynamic masks also exclude published action outputs", () => {
-  const root = mkdtempSync(join(tmpdir(), "co-output-masks-"));
+  const root = mkdtempSync(join(tmpdir(), "toasty-output-masks-"));
   try {
     const module = new URL(
       "../internal/cli/runtime/command_files.mjs",
       import.meta.url,
     ).href;
     const output = join(root, "published.json");
-    const script = `import {runStep} from ${JSON.stringify(module)}; process.env.CO_ACTION_OUTPUT=${JSON.stringify(output)}; await runStep({root:${JSON.stringify(root)}, outputKeys:["token","safe"], command:'echo "::add-mask::private-value"; printf "token=private-value\\nsafe=public\\n" >> "$GITHUB_OUTPUT"'});`;
+    const script = `import {runStep} from ${JSON.stringify(module)}; process.env.TOASTY_ACTION_OUTPUT=${JSON.stringify(output)}; await runStep({root:${JSON.stringify(root)}, outputKeys:["token","safe"], command:'echo "::add-mask::private-value"; printf "token=private-value\\nsafe=public\\n" >> "$GITHUB_OUTPUT"'});`;
     const result = spawnSync(
       process.execPath,
       ["--input-type=module", "-e", script],
@@ -129,7 +129,7 @@ test("dynamic masks also exclude published action outputs", () => {
 });
 
 test("hashFiles binds cache keys to bounded literal workspace files", () => {
-  const root = mkdtempSync(join(tmpdir(), "co-hash-files-"));
+  const root = mkdtempSync(join(tmpdir(), "toasty-hash-files-"));
   try {
     writeFileSync(join(root, "bun.lock"), "first");
     const first = hashFiles(["bun.lock"], root);

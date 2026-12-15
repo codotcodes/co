@@ -17,8 +17,8 @@ import (
 	"golang.org/x/term"
 )
 
-const machineUsage = "usage: co machine enroll --setup-key | --owner SLUG --label NAME | co machine list|heartbeat ID|run ID"
-const machineEnrollUsage = "usage: co machine enroll --setup-key | --owner SLUG --label NAME"
+const machineUsage = "usage: toasty machine enroll --setup-key | --owner SLUG --label NAME | toasty machine list|heartbeat ID|run ID"
+const machineEnrollUsage = "usage: toasty machine enroll --setup-key | --owner SLUG --label NAME"
 
 type machineIdentity struct {
 	ID         string `json:"id"`
@@ -182,7 +182,7 @@ func enrollMachine(ctx context.Context, command machineEnrollCommand, stdin io.R
 			return errors.New("label must be 1-80 characters")
 		}
 		if config.stringValue("session_token") == nil {
-			return errors.New("not signed in; run `co login`")
+			return errors.New("not signed in; run `toasty login`")
 		}
 		credential, err = agentHumanCredential(config)
 		if err != nil {
@@ -219,7 +219,7 @@ func enrollMachine(ctx context.Context, command machineEnrollCommand, stdin io.R
 	if err := storeMachineEnrollment(ctx, config, machine, !command.SetupKey); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(stdout, "Machine %s enrolled. Run `co machine run %s` to connect it.\n", machine.ID, machine.ID)
+	_, err = fmt.Fprintf(stdout, "Machine %s enrolled. Run `toasty machine run %s` to connect it.\n", machine.ID, machine.ID)
 	return err
 }
 

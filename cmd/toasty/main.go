@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"os"
 
-	"git.co.codes/co/co/internal/cli"
+	"git.toasty.sh/toasty/toasty/internal/cli"
 )
 
 func main() {
 	if err := cli.Run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintln(os.Stderr, "co:", err)
+		fmt.Fprintln(os.Stderr, "toasty:", err)
 		os.Exit(1)
 	}
 }

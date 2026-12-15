@@ -165,7 +165,7 @@ func openRunnerCache(root, checkoutURL, image string) (runnerCacheStore, error) 
 	if err := runnerCacheDirectory(root); err != nil {
 		return store, err
 	}
-	marker := filepath.Join(root, ".co-cache-v1")
+	marker := filepath.Join(root, ".toasty-cache-v1")
 	if _, err := os.Stat(marker); errors.Is(err, os.ErrNotExist) {
 		entries, err := runnerDirectoryEntries(root, 1)
 		if err != nil || len(entries) != 0 {
@@ -173,7 +173,7 @@ func openRunnerCache(root, checkoutURL, image string) (runnerCacheStore, error) 
 		}
 		file, err := os.OpenFile(marker, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 		if err == nil {
-			_, err = file.WriteString("co-cache-v1")
+			_, err = file.WriteString("toasty-cache-v1")
 			closeErr := file.Close()
 			if err == nil {
 				err = closeErr
@@ -185,7 +185,7 @@ func openRunnerCache(root, checkoutURL, image string) (runnerCacheStore, error) 
 			return store, err
 		}
 	}
-	if bytes, err := readRunnerCacheFile(marker, 32); err != nil || string(bytes) != "co-cache-v1" {
+	if bytes, err := readRunnerCacheFile(marker, 32); err != nil || string(bytes) != "toasty-cache-v1" {
 		return store, invalidRunnerCache
 	}
 	store.namespace = filepath.Join(root, runnerDigest([]byte(checkoutURL+"\x00"+image)))
@@ -232,8 +232,8 @@ func (store runnerCacheStore) collect(checkout, runtime string) ([]runnerCachePu
 		root, relative := checkout, ""
 		if strings.HasPrefix(request.Path, "/workspace/") {
 			relative = strings.TrimPrefix(request.Path, "/workspace/")
-		} else if strings.HasPrefix(request.Path, "/run/co-job/home/") {
-			root, relative = runtime, "home/"+strings.TrimPrefix(request.Path, "/run/co-job/home/")
+		} else if strings.HasPrefix(request.Path, "/run/toasty-job/home/") {
+			root, relative = runtime, "home/"+strings.TrimPrefix(request.Path, "/run/toasty-job/home/")
 		}
 		if !runnerCachePath(relative) {
 			return nil, invalidRunnerCache

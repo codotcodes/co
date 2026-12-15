@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const deviceExpired = "device code expired; run `co login` again"
+const deviceExpired = "device code expired; run `toasty login` again"
 const deviceGrant = "urn:ietf:params:oauth:grant-type:device_code"
 
 type loginRuntime struct {
@@ -75,7 +75,7 @@ func deviceLogin(ctx context.Context, stdout io.Writer, run loginRuntime) (resul
 		return err
 	}
 	api := effectiveAPI(config)
-	previousAPI := "https://api.co.codes"
+	previousAPI := "https://api.toasty.sh"
 	if stored := config.stringValue("api_url"); stored != nil {
 		previousAPI = strings.TrimRight(*stored, "/")
 	}
@@ -84,7 +84,7 @@ func deviceLogin(ctx context.Context, stdout io.Writer, run loginRuntime) (resul
 			var records []json.RawMessage
 			_ = json.Unmarshal(config[name], &records)
 			if len(records) > 0 {
-				return errors.New("profile contains credentials for another API; use a separate CO_CONFIG_DIR")
+				return errors.New("profile contains credentials for another API; use a separate TOASTY_CONFIG_DIR")
 			}
 		}
 	}
@@ -192,7 +192,7 @@ func deviceLogin(ctx context.Context, stdout io.Writer, run loginRuntime) (resul
 			if err != nil {
 				return err
 			}
-			_, err = fmt.Fprintln(stdout, "Authorized. Run `co whoami` to verify this machine.")
+			_, err = fmt.Fprintln(stdout, "Authorized. Run `toasty whoami` to verify this machine.")
 			return err
 		}
 		poll, err := apiRecord(response, []string{"error", "error_description", "message"}, "invalid API response")

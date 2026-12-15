@@ -14,9 +14,9 @@ case "$(uname -m)" in
 esac
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
-printf '#!/bin/sh\nprintf "co 0.0.0\\n"\n' > "$tmp/co"
-chmod 755 "$tmp/co"
-sh scripts/package-linux.sh 0.0.0 "$target" "$tmp/co" "$tmp/old"
+printf '#!/bin/sh\nprintf "toasty 0.0.0\\n"\n' > "$tmp/toasty"
+chmod 755 "$tmp/toasty"
+sh scripts/package-linux.sh 0.0.0 "$target" "$tmp/toasty" "$tmp/old"
 
 for image in docker.io/library/debian:12 docker.io/library/ubuntu:24.04 docker.io/library/fedora:43 docker.io/library/rockylinux:9 docker.io/archlinux/archlinux:latest; do
   case "$image:$target" in *archlinux*:aarch64*) continue ;; esac
@@ -27,24 +27,28 @@ for image in docker.io/library/debian:12 docker.io/library/ubuntu:24.04 docker.i
     if command -v apt-get >/dev/null; then
       apt-get update -qq
       apt-get install -y /old/*.deb
-      test "$(co version)" = "co 0.0.0"
+      test "$(toasty version)" = "toasty 0.0.0"
       apt-get install -y /packages/*.deb
-      test "$(co version)" = "co $1"
-      apt-get remove -y co-codes-cli
+      test "$(toasty version)" = "toasty $1"
+      test "$(tsy version)" = "toasty $1"
+      apt-get remove -y toasty-cli
     elif command -v dnf >/dev/null; then
       dnf install -y /old/*.rpm
-      test "$(co version)" = "co 0.0.0"
+      test "$(toasty version)" = "toasty 0.0.0"
       dnf upgrade -y /packages/*.rpm
-      test "$(co version)" = "co $1"
-      dnf remove -y co-codes-cli
+      test "$(toasty version)" = "toasty $1"
+      test "$(tsy version)" = "toasty $1"
+      dnf remove -y toasty-cli
     else
       pacman -Syu --noconfirm git ca-certificates
       pacman -U --noconfirm /old/*.pkg.tar.zst
-      test "$(co version)" = "co 0.0.0"
+      test "$(toasty version)" = "toasty 0.0.0"
       pacman -U --noconfirm /packages/*.pkg.tar.zst
-      test "$(co version)" = "co $1"
-      pacman -R --noconfirm co-codes-cli
+      test "$(toasty version)" = "toasty $1"
+      test "$(tsy version)" = "toasty $1"
+      pacman -R --noconfirm toasty-cli
     fi
-    ! command -v co
+    ! command -v toasty
+    ! command -v tsy
   ' sh "${version#v}"
 done

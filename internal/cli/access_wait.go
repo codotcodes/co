@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-const accessExpired = "access request expired; run `co access request` again"
+const accessExpired = "access request expired; run `toasty access request` again"
 
 type pendingAgentRequest struct {
 	ID              string   `json:"id"`
@@ -38,7 +38,7 @@ type accessRuntime struct {
 
 func waitAgentAccess(args []string, stdout, stderr io.Writer) error {
 	if len(args) > 1 {
-		return errors.New("usage: co access wait [request-id]")
+		return errors.New("usage: toasty access wait [request-id]")
 	}
 	var id *string
 	if len(args) == 1 {
@@ -74,7 +74,7 @@ func selectPendingRequest(config configuration, id *string) (configuration, pend
 		case 1:
 			selected = records[0]
 		default:
-			return nil, pendingAgentRequest{}, errors.New("multiple pending requests; pass the request ID shown by `co access request`")
+			return nil, pendingAgentRequest{}, errors.New("multiple pending requests; pass the request ID shown by `toasty access request`")
 		}
 	}
 	var pending pendingAgentRequest
@@ -83,7 +83,7 @@ func selectPendingRequest(config configuration, id *string) (configuration, pend
 		return nil, pending, errors.New("invalid pending agent request")
 	}
 	if effectiveAPI(config) != profileAPI(config) || pending.API != nil && strings.TrimRight(*pending.API, "/") != effectiveAPI(config) {
-		return nil, pending, errors.New("agent request API does not match this profile; use the matching CO_CONFIG_DIR and CO_API_URL")
+		return nil, pending, errors.New("agent request API does not match this profile; use the matching TOASTY_CONFIG_DIR and TOASTY_API_URL")
 	}
 	if !safeAPIIdentifier(pending.ID) || !validAgentIdentity(agentIdentity{ID: pending.AgentID, Name: "agent"}) || !cleanCredential(pending.PollToken) {
 		return nil, pending, errors.New("invalid pending agent request")
@@ -129,7 +129,7 @@ func pollAgentAccess(ctx context.Context, id *string, stdout, stderr io.Writer, 
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			if _, err := fmt.Fprintf(stderr, "co: warning: %s; retrying\n", err); err != nil {
+			if _, err := fmt.Fprintf(stderr, "toasty: warning: %s; retrying\n", err); err != nil {
 				return err
 			}
 		} else if response.StatusCode == 429 || response.StatusCode >= 500 && response.StatusCode <= 599 {
@@ -137,7 +137,7 @@ func pollAgentAccess(ctx context.Context, id *string, stdout, stderr io.Writer, 
 				delay = max(1, value)
 			}
 			response.Body.Close()
-			if _, err := fmt.Fprintf(stderr, "co: warning: approval service returned %d %s; retrying\n", response.StatusCode, http.StatusText(response.StatusCode)); err != nil {
+			if _, err := fmt.Fprintf(stderr, "toasty: warning: approval service returned %d %s; retrying\n", response.StatusCode, http.StatusText(response.StatusCode)); err != nil {
 				return err
 			}
 		} else {
@@ -186,7 +186,7 @@ func pollAgentAccess(ctx context.Context, id *string, stdout, stderr io.Writer, 
 				if err := finish(&grant); err != nil {
 					return err
 				}
-				_, err = fmt.Fprintf(stdout, "Access approved for %s/%s.\nRun `co access view %s/%s`.\n", pending.Owner, pending.Repo, pending.Owner, pending.Repo)
+				_, err = fmt.Fprintf(stdout, "Access approved for %s/%s.\nRun `toasty access view %s/%s`.\n", pending.Owner, pending.Repo, pending.Owner, pending.Repo)
 				return err
 			case "denied", "expired":
 				if err := finish(nil); err != nil {

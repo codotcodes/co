@@ -1,4 +1,4 @@
-// Package cli contains the Go migration of the co command-line client.
+// Package cli contains the Go migration of the toasty command-line client.
 package cli
 
 import (
@@ -7,7 +7,7 @@ import (
 	"runtime"
 )
 
-const cliHelp = `co: the co.codes command line
+const cliHelp = `toasty: the toasty.sh command line (also installed as tsy)
 
   login                    authorize this machine
   logout                   revoke the local session
@@ -16,7 +16,7 @@ const cliHelp = `co: the co.codes command line
   repo create [options] <[owner/]name>  create a repository
   agent register <name>    register a local agent identity
   agent list               list local agent identities
-  agent attest <repo> <oid>...  attest commits using CO_AGENT_ID and a push grant
+  agent attest <repo> <oid>...  attest commits using TOASTY_AGENT_ID and a push grant
   access request [options] <repo>  request human-approved agent access
   access wait [request]    resume waiting for human approval
   access view <owner/repo> view a repo with an approved agent grant
@@ -75,7 +75,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		if len(args) == 3 && args[1] == "view" {
 			return agentRepositoryView(args[2], stdout)
 		}
-		return fmt.Errorf("usage: co access request|wait|view")
+		return fmt.Errorf("usage: toasty access request|wait|view")
 	case "agent":
 		if len(args) == 3 && args[1] == "register" {
 			return registerAgent(args[2], stdout)
@@ -86,13 +86,13 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		if len(args) >= 2 && args[1] == "attest" {
 			return attestAgentCommits(args[2:], stdout)
 		}
-		return fmt.Errorf("usage: co agent register <name> | co agent list | co agent attest <owner/repo> <commit-oid>...")
+		return fmt.Errorf("usage: toasty agent register <name> | toasty agent list | toasty agent attest <owner/repo> <commit-oid>...")
 	case "git-credential":
 		return gitCredentialCommand(args[1:], stdin, stdout)
 	case "login":
 		return login(stdin, stdout, stderr)
 	case "version", "--version", "-V":
-		_, err := fmt.Fprintln(stdout, "co", Version)
+		_, err := fmt.Fprintln(stdout, "toasty", Version)
 		return err
 	case "workflow":
 		return runWorkflow(args[1:], stdin, stdout, stderr)
@@ -101,13 +101,13 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	case "logout":
 		return logout(stdout, stderr)
 	case "help", "--help", "-h":
-		path := "~/.config/co/config.json"
+		path := "~/.config/toasty/config.json"
 		if runtime.GOOS == "windows" {
-			path = `%APPDATA%\co\config.json`
+			path = `%APPDATA%\toasty\config.json`
 		}
-		_, err := fmt.Fprintf(stdout, "%s\nConfiguration: %s (or $XDG_CONFIG_HOME/co/config.json).\nSet CO_CONFIG_DIR to override only the CLI configuration directory.\nEnvironment: CO_API_URL overrides https://api.co.codes.\n", cliHelp, path)
+		_, err := fmt.Fprintf(stdout, "%s\nConfiguration: %s (or $XDG_CONFIG_HOME/toasty/config.json; an existing co directory is reused).\nSet TOASTY_CONFIG_DIR to override only the CLI configuration directory.\nEnvironment: TOASTY_API_URL overrides https://api.toasty.sh.\n", cliHelp, path)
 		return err
 	default:
-		return fmt.Errorf("unknown command %q (try: co help)", command)
+		return fmt.Errorf("unknown command %q (try: toasty help)", command)
 	}
 }

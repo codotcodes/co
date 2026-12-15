@@ -18,4 +18,4 @@ export GOOS GOARCH
 export CGO_ENABLED=0
 version="$(sh "$root/scripts/version.sh")"
 cd "$root"
-go build -mod=readonly -trimpath -ldflags "-s -w -X git.co.codes/co/co/internal/cli.Version=$version" -o "$output" ./cmd/co
+go build -mod=readonly -trimpath -ldflags "-s -w -X git.toasty.sh/toasty/toasty/internal/cli.Version=$version" -o "$output" ./cmd/toasty

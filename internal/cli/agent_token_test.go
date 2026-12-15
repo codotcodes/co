@@ -14,7 +14,7 @@ import (
 )
 
 func TestAgentGrantSelectionExpiryAndOriginMapping(t *testing.T) {
-	config := fullConfig("https://api.co.codes")
+	config := fullConfig("https://api.toasty.sh")
 	agent := "agent"
 	if _, err := selectAgentGrant(config, "owner", "repo", &agent, "push", 4000000000); err == nil {
 		t.Fatal("grant allowed at exact expiry")
@@ -22,7 +22,7 @@ func TestAgentGrantSelectionExpiryAndOriginMapping(t *testing.T) {
 	if _, err := selectAgentGrant(config, "owner", "repo", &agent, "push", 3999999999); err != nil {
 		t.Fatal(err)
 	}
-	for _, test := range []struct{ api, want string }{{"https://api.codevved.com", "git.codevved.com"}, {"https://api.codevved.com:443///", "git.codevved.com"}, {"https://api.co.codes", "git.co.codes"}, {"http://api.codevved.com", "git.co.codes"}, {"https://API.codevved.com", "git.co.codes"}, {"https://api.codevved.com/extra", "git.co.codes"}} {
+	for _, test := range []struct{ api, want string }{{"https://api.toasty.codes", "git.toasty.codes"}, {"https://api.toasty.codes:443///", "git.toasty.codes"}, {"https://api.toasty.sh", "git.toasty.sh"}, {"http://api.toasty.codes", "git.toasty.sh"}, {"https://API.toasty.codes", "git.toasty.sh"}, {"https://api.toasty.codes/extra", "git.toasty.sh"}} {
 		if got := gitHostForAPI(test.api); got != test.want {
 			t.Fatal("Git/API pair broadened", test.api, got)
 		}
@@ -47,7 +47,7 @@ func TestAgentMintIsFreshAndRevocationNeverUsesHuman(t *testing.T) {
 		}))
 		writeConfigFixture(t, path, fullConfig(server.URL))
 		before, _ := os.ReadFile(path)
-		env := []string{"CO_AGENT_ID=agent", "CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL}
+		env := []string{"TOASTY_AGENT_ID=agent", "TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL}
 		first := invokeInput(t, binary, root, []string{"git-credential", "get"}, env, []byte(agentGitInput))
 		second := invokeInput(t, binary, root, []string{"git-credential", "get"}, env, []byte(agentGitInput))
 		server.Close()
@@ -92,7 +92,7 @@ func TestUnsafeMintResponsesAndRedirectsNeverEmitCredentials(t *testing.T) {
 			}
 		}))
 		writeConfigFixture(t, path, fullConfig(server.URL))
-		result := invokeInput(t, goBinary, root, []string{"git-credential", "get"}, []string{"CO_AGENT_ID=agent", "CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL}, []byte(agentGitInput))
+		result := invokeInput(t, goBinary, root, []string{"git-credential", "get"}, []string{"TOASTY_AGENT_ID=agent", "TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL}, []byte(agentGitInput))
 		server.Close()
 		if result.Code != 1 || result.Stdout != "quit=true\n\n" || strings.Contains(result.Stderr, "fixture-lineage") || strings.Contains(result.Stderr, "human-fallback") {
 			t.Fatal("mint response failed open or exposed secrets", scenario)
@@ -109,7 +109,7 @@ func TestMintCancellationAndEarlyHostRejection(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) { close(started); <-request.Context().Done() }))
 	defer server.Close()
 	config := fullConfig(server.URL)
-	t.Setenv("CO_API_URL", server.URL)
+	t.Setenv("TOASTY_API_URL", server.URL)
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	done := make(chan error, 1)
@@ -129,11 +129,11 @@ func TestMintCancellationAndEarlyHostRejection(t *testing.T) {
 		t.Fatal("mint ignored cancellation")
 	}
 	writeFixture(t, path, "invalid configuration", 0600)
-	t.Setenv("CO_AGENT_ID", "agent")
-	t.Setenv("CO_API_URL", "https://api.codevved.com")
+	t.Setenv("TOASTY_AGENT_ID", "agent")
+	t.Setenv("TOASTY_API_URL", "https://api.toasty.codes")
 	var output strings.Builder
 	err := gitCredentialCommand([]string{"get"}, strings.NewReader(agentGitInput), &output)
-	if err == nil || err.Error() != "agent credential request is outside git.codevved.com" || output.String() != "quit=true\n\n" {
+	if err == nil || err.Error() != "agent credential request is outside git.toasty.codes" || output.String() != "quit=true\n\n" {
 		t.Fatal("foreign host read private config before rejection", err)
 	}
 }

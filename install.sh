@@ -1,12 +1,12 @@
 #!/bin/sh
 set -eu
 
-repository="${CO_REPOSITORY:-codotcodes/co}"
-version="${CO_VERSION:-latest}"
-install_dir="${CO_INSTALL_DIR:-${HOME}/.local/bin}"
+repository="${TOASTY_REPOSITORY:-toastydotsh/toasty}"
+version="${TOASTY_VERSION:-latest}"
+install_dir="${TOASTY_INSTALL_DIR:-${HOME}/.local/bin}"
 
 fail() {
-  printf 'co installer: %s\n' "$1" >&2
+  printf 'toasty installer: %s\n' "$1" >&2
   exit 1
 }
 
@@ -18,8 +18,8 @@ case "$(uname -s)" in
   Linux)
     os="unknown-linux"
     # Static musl releases also run on older glibc distributions.
-    libc="${CO_LIBC:-musl}"
-    case "$libc" in musl|gnu) ;; *) fail "CO_LIBC must be musl or gnu" ;; esac
+    libc="${TOASTY_LIBC:-musl}"
+    case "$libc" in musl|gnu) ;; *) fail "TOASTY_LIBC must be musl or gnu" ;; esac
     ;;
   Darwin)
     os="apple-darwin"
@@ -42,14 +42,14 @@ if [ "$os" = "unknown-linux" ]; then
 else
   target="${arch}-${os}"
 fi
-asset="co-${target}.tar.gz"
+asset="toasty-${target}.tar.gz"
 
-if [ -n "${CO_DOWNLOAD_BASE:-}" ]; then
-  base="${CO_DOWNLOAD_BASE%/}"
+if [ -n "${TOASTY_DOWNLOAD_BASE:-}" ]; then
+  base="${TOASTY_DOWNLOAD_BASE%/}"
   case "$base" in
     https://*) protocols="=https" ;;
     file://*) protocols="=file" ;;
-    *) fail "CO_DOWNLOAD_BASE must use https:// or file://" ;;
+    *) fail "TOASTY_DOWNLOAD_BASE must use https:// or file://" ;;
   esac
 elif [ "$version" = "latest" ]; then
   protocols="=https"
@@ -63,11 +63,11 @@ else
   protocols="=https"
 fi
 
-tmp="$(mktemp -d 2>/dev/null || mktemp -d -t co-install)"
+tmp="$(mktemp -d 2>/dev/null || mktemp -d -t toasty-install)"
 staged=""
 trap 'rm -rf "$tmp"; if [ -n "$staged" ]; then rm -f "$staged"; fi' EXIT HUP INT TERM
 
-printf 'Downloading co for %s...\n' "$target"
+printf 'Downloading toasty for %s...\n' "$target"
 curl -fLsS --retry 3 --proto "$protocols" --proto-redir "$protocols" --tlsv1.2 "${base}/${asset}" -o "${tmp}/${asset}"
 curl -fLsS --retry 3 --proto "$protocols" --proto-redir "$protocols" --tlsv1.2 "${base}/${asset}.sha256" -o "${tmp}/${asset}.sha256"
 
@@ -83,23 +83,25 @@ else
   fail "sha256sum or shasum is required to verify the download"
 fi
 
-member="$(tar -tzf "${tmp}/${asset}" | grep -E '^(\./)?co$')"
-test -n "$member" || fail "release archive does not contain the co binary"
+member="$(tar -tzf "${tmp}/${asset}" | grep -E '^(\./)?toasty$')"
+test -n "$member" || fail "release archive does not contain the toasty binary"
 tar -xzf "${tmp}/${asset}" -C "$tmp" "$member"
-test -f "${tmp}/co" || fail "release archive does not contain the co binary"
-test ! -L "${tmp}/co" || fail "release binary must not be a symlink"
+test -f "${tmp}/toasty" || fail "release archive does not contain the toasty binary"
+test ! -L "${tmp}/toasty" || fail "release binary must not be a symlink"
 mkdir -p "$install_dir"
-staged="$(mktemp "${install_dir}/.co.XXXXXX")"
-install -m 0755 "${tmp}/co" "$staged"
-mv -f "$staged" "${install_dir}/co"
+staged="$(mktemp "${install_dir}/.toasty.XXXXXX")"
+install -m 0755 "${tmp}/toasty" "$staged"
+mv -f "$staged" "${install_dir}/toasty"
+# tsy is a short alias for the same program.
+ln -sf toasty "${install_dir}/tsy"
 staged=""
 
-printf 'Installed co to %s/co\n' "$install_dir"
+printf 'Installed toasty to %s/toasty, with the alias tsy\n' "$install_dir"
 case ":${PATH}:" in
   *:"${install_dir}":*) ;;
   *)
-    printf 'Add %s to PATH, then run: co login\n' "$install_dir"
+    printf 'Add %s to PATH, then run: toasty login\n' "$install_dir"
     exit 0
     ;;
 esac
-printf 'Run: co login\n'
+printf 'Run: toasty login\n'

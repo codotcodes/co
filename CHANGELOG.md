@@ -4,6 +4,12 @@ All notable changes are documented here. This project follows semantic versionin
 
 ## [Unreleased]
 
+### Changed
+
+- The CLI is now `toasty`, for toasty.sh, and every installer also adds `tsy` as a short alias.
+  Your existing sign-in, agent grants and `CO_*` environment variables keep working; new
+  `TOASTY_*` names take precedence.
+
 ### Fixed
 
 - Avoid Windows credential-save failures when commands run concurrently.
@@ -50,7 +56,7 @@ All notable changes are documented here. This project follows semantic versionin
 
 ## [0.6.0] - 2026-09-27
 
-- Add explicit agent Git credentials through `CO_AGENT_ID`, scoped to the approved repository and refusing human-credential fallback.
+- Add explicit agent Git credentials through `TOASTY_AGENT_ID`, scoped to the approved repository and refusing human-credential fallback.
 - Add `co agent attest` to record authenticated participation in explicitly selected commits after pushing.
 - Add machine enrollment with a setup key or an authorized owner session, saved machine identities, and reconnecting heartbeats.
 - Add `co machine run` to execute assigned workflow jobs at their exact commit, with isolated steps, time limits, cancellation, and bounded logs.
@@ -60,7 +66,7 @@ All notable changes are documented here. This project follows semantic versionin
 
 ## [0.5.0] - 2026-09-13
 
-- Add `CO_CONFIG_DIR` to isolate CLI sessions while preserving the host's browser preferences during login.
+- Add `TOASTY_CONFIG_DIR` to isolate CLI sessions while preserving the host's browser preferences during login.
 
 ## [0.4.0] - 2026-09-07
 
@@ -73,7 +79,7 @@ All notable changes are documented here. This project follows semantic versionin
 - Add non-interactive `co repo create [OWNER/]NAME` with private defaults, explicit visibility, and JSON output for humans and coding agents using an authorized machine session.
 - Add agent registration and listing through `co agent register` and `co agent list`.
 - Add human-approved repository access requests, resumable approval polling, and agent-scoped repository views through `co access request`, `co access wait`, and `co access view`.
-- Move repository and release links to `codotcodes/co`.
+- Move repository and release links to `toastydotsh/toasty`.
 
 ## [0.2.0] - 2026-08-26
 
@@ -90,16 +96,16 @@ All notable changes are documented here. This project follows semantic versionin
 - Validate repository access in `clone` while smart HTTP remains unavailable.
 - Add Linux and macOS release packaging, Nix support, and the global installer.
 
-[Unreleased]: https://github.com/codotcodes/co/compare/v0.12.0...HEAD
-[0.12.0]: https://github.com/codotcodes/co/compare/v0.11.0...v0.12.0
-[0.11.0]: https://github.com/codotcodes/co/compare/v0.10.0...v0.11.0
-[0.10.0]: https://github.com/codotcodes/co/compare/v0.9.0...v0.10.0
-[0.9.0]: https://github.com/codotcodes/co/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/codotcodes/co/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/codotcodes/co/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/codotcodes/co/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/codotcodes/co/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/codotcodes/co/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/codotcodes/co/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/codotcodes/co/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/codotcodes/co/releases/tag/v0.1.0
+[Unreleased]: https://github.com/toastydotsh/toasty/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/toastydotsh/toasty/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/toastydotsh/toasty/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/toastydotsh/toasty/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/toastydotsh/toasty/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/toastydotsh/toasty/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/toastydotsh/toasty/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/toastydotsh/toasty/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/toastydotsh/toasty/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/toastydotsh/toasty/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/toastydotsh/toasty/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/toastydotsh/toasty/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/toastydotsh/toasty/releases/tag/v0.1.0

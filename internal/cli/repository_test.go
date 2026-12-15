@@ -95,7 +95,7 @@ func TestCompiledRepositoryRustParity(t *testing.T) {
 				mu.Lock()
 				calls = nil
 				mu.Unlock()
-				result := invoke(t, binary, root, args, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL})
+				result := invoke(t, binary, root, args, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL})
 				mu.Lock()
 				requests := append([]string(nil), calls...)
 				mu.Unlock()
@@ -128,7 +128,7 @@ func TestRepositoryCreationUncertainOutcomeIsNotRetried(t *testing.T) {
 	}))
 	defer server.Close()
 	writeConfigFixture(t, path, fullConfig(server.URL))
-	t.Setenv("CO_API_URL", server.URL)
+	t.Setenv("TOASTY_API_URL", server.URL)
 	err := createRepository(context.Background(), createRepositoryCommand{Name: "repo", Visibility: "private"}, io.Discard, io.Discard)
 	if err == nil || !strings.Contains(err.Error(), "creation may have completed") || calls.Load() != 1 {
 		t.Fatal("uncertain create was retried or misreported", err, calls.Load())
@@ -152,7 +152,7 @@ func TestRepositoryPrivateAndInvalidResponsesFailClosed(t *testing.T) {
 			defer server.Close()
 			config := fullConfig(server.URL)
 			writeConfigFixture(t, path, config)
-			t.Setenv("CO_API_URL", server.URL)
+			t.Setenv("TOASTY_API_URL", server.URL)
 			var stdout, stderr bytes.Buffer
 			err := createRepository(context.Background(), createRepositoryCommand{Name: "repo", Visibility: "private", JSON: true}, &stdout, &stderr)
 			if err == nil || stdout.Len() != 0 || strings.Contains(err.Error(), "fixture-human-session") || strings.Contains(err.Error(), "fixture-lineage") {

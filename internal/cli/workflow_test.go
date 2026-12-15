@@ -20,7 +20,7 @@ func TestRuntimeNeverFallsBack(t *testing.T) {
 		t.Fatal(err)
 	}
 	var output bytes.Buffer
-	if err := Run(nil, strings.NewReader(""), &output, io.Discard); err != nil || !strings.Contains(output.String(), "the co.codes command line") || strings.Contains(output.String(), "Rust") {
+	if err := Run(nil, strings.NewReader(""), &output, io.Discard); err != nil || !strings.Contains(output.String(), "the toasty.sh command line") || strings.Contains(output.String(), "Rust") {
 		t.Fatal(output.String(), err)
 	}
 }

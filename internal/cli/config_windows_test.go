@@ -51,7 +51,7 @@ func TestWindowsConfigRewritesKeepOwnerOnlyACLs(t *testing.T) {
 	profile := filepath.Join(root, "café credentials")
 	command := func() *exec.Cmd {
 		cmd := exec.CommandContext(t.Context(), binary, "logout")
-		cmd.Env = append(os.Environ(), "CO_CONFIG_DIR="+profile)
+		cmd.Env = append(os.Environ(), "TOASTY_CONFIG_DIR="+profile)
 		return cmd
 	}
 	if output, err := command().CombinedOutput(); err != nil {
@@ -87,7 +87,7 @@ func TestWindowsConfigRewritesKeepOwnerOnlyACLs(t *testing.T) {
 	probe := exec.CommandContext(t.Context(), "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", `
 $ErrorActionPreference = 'Stop'
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-foreach ($path in @($env:CO_CONFIG_DIR, "$env:CO_CONFIG_DIR\config.json", "$env:CO_CONFIG_DIR\config.json.lock")) {
+foreach ($path in @($env:TOASTY_CONFIG_DIR, "$env:TOASTY_CONFIG_DIR\config.json", "$env:TOASTY_CONFIG_DIR\config.json.lock")) {
     $acl = Get-Acl -LiteralPath $path
     if (!$acl.AreAccessRulesProtected) { throw 'Inherited credential ACL' }
     if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid) { throw 'Wrong owner' }
@@ -97,11 +97,11 @@ foreach ($path in @($env:CO_CONFIG_DIR, "$env:CO_CONFIG_DIR\config.json", "$env:
 `)
 	for _, entry := range os.Environ() {
 		// Windows PowerShell cannot load the Security module from PowerShell 7.
-		if !strings.EqualFold(strings.SplitN(entry, "=", 2)[0], "PSModulePath") && !strings.HasPrefix(strings.ToUpper(entry), "CO_CONFIG_DIR=") {
+		if !strings.EqualFold(strings.SplitN(entry, "=", 2)[0], "PSModulePath") && !strings.HasPrefix(strings.ToUpper(entry), "TOASTY_CONFIG_DIR=") {
 			probe.Env = append(probe.Env, entry)
 		}
 	}
-	probe.Env = append(probe.Env, "CO_CONFIG_DIR="+profile)
+	probe.Env = append(probe.Env, "TOASTY_CONFIG_DIR="+profile)
 	if output, err := probe.CombinedOutput(); err != nil {
 		t.Fatal("credential ACL probe failed", err, string(output))
 	}

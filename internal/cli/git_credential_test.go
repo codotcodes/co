@@ -17,7 +17,7 @@ import (
 	"testing"
 )
 
-const agentGitInput = "protocol=https\nhost=git.co.codes\npath=owner/repo.git\n\n"
+const agentGitInput = "protocol=https\nhost=git.toasty.sh\npath=owner/repo.git\n\n"
 const fixtureAgentToken = "fixture-minted-agent-token"
 
 func changeGrants(t *testing.T, config configuration, update func([]agentGrant) []agentGrant) {
@@ -72,15 +72,15 @@ func TestCompiledGitCredentialRustParity(t *testing.T) {
 			case "bad-operation":
 				operation = "invalid"
 			case "foreign-host":
-				input = strings.ReplaceAll(input, "git.co.codes", "foreign.invalid")
+				input = strings.ReplaceAll(input, "git.toasty.sh", "foreign.invalid")
 			case "wrong-port":
-				input = strings.ReplaceAll(input, "git.co.codes", "git.co.codes:444")
+				input = strings.ReplaceAll(input, "git.toasty.sh", "git.toasty.sh:444")
 			case "wrong-scheme":
 				input = strings.ReplaceAll(input, "https", "http")
 			case "staging-host":
-				input = strings.ReplaceAll(input, "git.co.codes", "git.codevved.com")
+				input = strings.ReplaceAll(input, "git.toasty.sh", "git.toasty.codes")
 			case "missing-path":
-				input = "protocol=https\nhost=git.co.codes\n\n"
+				input = "protocol=https\nhost=git.toasty.sh\n\n"
 			case "foreign-repo":
 				input = strings.ReplaceAll(input, "owner/repo", "other/repo")
 			case "invalid-repo":
@@ -105,9 +105,9 @@ func TestCompiledGitCredentialRustParity(t *testing.T) {
 				})
 			}
 			writeConfigFixture(t, path, config)
-			env := []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL}
+			env := []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL}
 			if !human {
-				env = append(env, "CO_AGENT_ID="+agent)
+				env = append(env, "TOASTY_AGENT_ID="+agent)
 			}
 			want := invokeInput(t, rust, root, []string{"git-credential", operation}, env, []byte(input))
 			actual := invokeInput(t, goBinary, root, []string{"git-credential", operation}, env, []byte(input))
@@ -161,7 +161,7 @@ func TestAgentCredentialInputAndAPIBindingFailClosed(t *testing.T) {
 			changeGrants(t, config, func(grants []agentGrant) []agentGrant { grants[0].GrantID = "../other"; return grants })
 		}
 		writeConfigFixture(t, path, config)
-		result := invokeInput(t, goBinary, root, []string{"git-credential", "get"}, []string{"CO_AGENT_ID=agent", "CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL}, input)
+		result := invokeInput(t, goBinary, root, []string{"git-credential", "get"}, []string{"TOASTY_AGENT_ID=agent", "TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL}, input)
 		if result.Code != 1 || result.Stdout != "quit=true\n\n" {
 			t.Fatal("agent request failed open", scenario)
 		}
@@ -198,7 +198,7 @@ func TestRealGitStopsBeforeHumanHelper(t *testing.T) {
 		writeFixture(t, human, "#!/bin/sh\nprintf marker > '"+marker+"'\nprintf 'username=human\\npassword=human-fallback\\n\\n'\n", 0500)
 		for _, scope := range []string{"foreign-repo", "missing-path", "revoked"} {
 			mode.Store(scope)
-			request := "protocol=https\nhost=git.co.codes\npath=other/repo.git\n\n"
+			request := "protocol=https\nhost=git.toasty.sh\npath=other/repo.git\n\n"
 			usePath := "true"
 			if scope == "missing-path" {
 				usePath = "false"
@@ -208,7 +208,7 @@ func TestRealGitStopsBeforeHumanHelper(t *testing.T) {
 				request = agentGitInput
 			}
 			command := exec.Command("git", "-c", "credential.helper=", "-c", "credential.helper="+first, "-c", "credential.helper="+human, "-c", "credential.useHttpPath="+usePath, "credential", "fill")
-			command.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + root, "CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL, "CO_AGENT_ID=agent", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_TERMINAL_PROMPT=0"}
+			command.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + root, "TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL, "TOASTY_AGENT_ID=agent", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_TERMINAL_PROMPT=0"}
 			command.Stdin = strings.NewReader(request)
 			output, err := command.CombinedOutput()
 			if err == nil || strings.Contains(string(output), "human-fallback") {

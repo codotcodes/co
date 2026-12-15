@@ -108,7 +108,7 @@ func TestCompiledSecretSetRustParity(t *testing.T) {
 				mu.Lock()
 				calls = nil
 				mu.Unlock()
-				result := invokeInput(t, binary, root, args, []string{"CO_CONFIG_DIR=" + filepath.Dir(profile), "CO_API_URL=" + server.URL}, []byte(input))
+				result := invokeInput(t, binary, root, args, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(profile), "TOASTY_API_URL=" + server.URL}, []byte(input))
 				mu.Lock()
 				requests := append([]string(nil), calls...)
 				mu.Unlock()

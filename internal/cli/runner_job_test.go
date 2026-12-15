@@ -34,27 +34,27 @@ sys.exit(0)
 `
 	writeFixture(t, filepath.Join(bin, "git"), strings.Replace(git, "#!/usr/bin/env python3", "#!"+python, 1), 0500)
 	podman := strings.Replace(fixturePodman, "#!/usr/bin/env python3", "#!"+python, 1)
-	podman = strings.Replace(podman, "pathlib.Path(os.environ['CO_STEP_CALLED']).write_text('called')", `
-if os.environ['CO_STEP_CASE']=='cache':
+	podman = strings.Replace(podman, "pathlib.Path(os.environ['TOASTY_STEP_CALLED']).write_text('called')", `
+if os.environ['TOASTY_STEP_CASE']=='cache':
  checkout=pathlib.Path(volumes['/workspace'][0]);(checkout/'deps').mkdir();(checkout/'deps'/'file').write_text('cache fixture')
- pathlib.Path(volumes['/run/co-job'][0],'cache-requests.json').write_text(json.dumps([{'key':'lock','path':'/workspace/deps'}]))
-pathlib.Path(os.environ['CO_STEP_CALLED']).write_text('called')`, 1)
+ pathlib.Path(volumes['/run/toasty-job'][0],'cache-requests.json').write_text(json.dumps([{'key':'lock','path':'/workspace/deps'}]))
+pathlib.Path(os.environ['TOASTY_STEP_CALLED']).write_text('called')`, 1)
 	writeFixture(t, filepath.Join(bin, "podman"), podman, 0500)
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	t.Setenv("TMPDIR", root)
-	t.Setenv("CO_STEP_CASE", scenario)
-	t.Setenv("CO_STEP_CALLED", filepath.Join(root, "called"))
-	t.Setenv("CO_STEP_STOP", filepath.Join(root, "stopped"))
-	t.Setenv("CO_STEP_PRIVATE", "")
-	t.Setenv("CO_MACHINE_IMAGE", "fixture@sha256:pinned")
-	t.Setenv("CO_MACHINE_CACHE_DIR", filepath.Join(root, "cache"))
+	t.Setenv("TOASTY_STEP_CASE", scenario)
+	t.Setenv("TOASTY_STEP_CALLED", filepath.Join(root, "called"))
+	t.Setenv("TOASTY_STEP_STOP", filepath.Join(root, "stopped"))
+	t.Setenv("TOASTY_STEP_PRIVATE", "")
+	t.Setenv("TOASTY_MACHINE_IMAGE", "fixture@sha256:pinned")
+	t.Setenv("TOASTY_MACHINE_CACHE_DIR", filepath.Join(root, "cache"))
 }
 
 func TestRunnerJobMatchesCompiledRust(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("Linux runner composition fixture")
 	}
-	binary := os.Getenv("CO_TEST_RUST_RUNNER_JOB_BINARY")
+	binary := os.Getenv("TOASTY_TEST_RUST_RUNNER_JOB_BINARY")
 	if binary == "" {
 		t.Skip("set the frozen retained Rust job probe")
 	}
@@ -63,7 +63,7 @@ func TestRunnerJobMatchesCompiledRust(t *testing.T) {
 			root := t.TempDir()
 			prepareRunnerJobFixture(t, root, scenario)
 			if scenario == "unpinned" {
-				t.Setenv("CO_MACHINE_IMAGE", "unpinned")
+				t.Setenv("TOASTY_MACHINE_IMAGE", "unpinned")
 			}
 			var artifacts atomic.Int64
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -152,7 +152,7 @@ func TestRunnerLeaseCancellationAndRenewal(t *testing.T) {
 			root := t.TempDir()
 			prepareRunnerJobFixture(t, root, "cancel")
 			if scenario == "renewed" {
-				t.Setenv("CO_STEP_CASE", "normal")
+				t.Setenv("TOASTY_STEP_CASE", "normal")
 			}
 			var renewals atomic.Int64
 			release := make(chan struct{})

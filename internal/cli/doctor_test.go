@@ -53,7 +53,7 @@ func TestCompiledDoctorRustParity(t *testing.T) {
 				mu.Lock()
 				calls = nil
 				mu.Unlock()
-				result := invoke(t, binary, root, []string{"doctor"}, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL, "PATH=" + bin})
+				result := invoke(t, binary, root, []string{"doctor"}, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL, "PATH=" + bin})
 				mu.Lock()
 				requests := append([]string(nil), calls...)
 				mu.Unlock()

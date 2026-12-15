@@ -37,19 +37,19 @@ test("verifies immutable cache metadata, file digests and paths before restore",
 
 test("cache directory selection cannot address host or credential mounts", () => {
   assert.equal(
-    cachePath("~/.bun/install/cache", "/workspace", "/run/co-job/home"),
-    "/run/co-job/home/.bun/install/cache",
+    cachePath("~/.bun/install/cache", "/workspace", "/run/toasty-job/home"),
+    "/run/toasty-job/home/.bun/install/cache",
   );
   assert.equal(
-    cachePath("deps", "/workspace", "/run/co-job/home"),
+    cachePath("deps", "/workspace", "/run/toasty-job/home"),
     "/workspace/deps",
   );
   for (const path of [
     "/etc",
     "../../etc",
     ".git",
-    "/run/co-environment.sh",
+    "/run/toasty-environment.sh",
     "deps\nother",
   ])
-    assert.throws(() => cachePath(path, "/workspace", "/run/co-job/home"));
+    assert.throws(() => cachePath(path, "/workspace", "/run/toasty-job/home"));
 });

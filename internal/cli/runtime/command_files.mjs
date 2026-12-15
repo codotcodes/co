@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import { resolve, relative, sep } from "node:path";
 
 const maxBytes = 65536;
-const reserved = /^(?:CO_|GITHUB_|RUNNER_|LD_|DYLD_)/;
+const reserved = /^(?:CO_|TOASTY_|GITHUB_|RUNNER_|LD_|DYLD_)/;
 const forbidden = new Set([
   "HOME",
   "PATH",
@@ -220,9 +220,9 @@ export async function runStep({
   ];
   const outputs = parseCommands(readBounded(files.OUTPUT));
   if (id) state.outputs[id] = outputs;
-  if (outputKeys && process.env.CO_ACTION_OUTPUT && code === 0)
+  if (outputKeys && process.env.TOASTY_ACTION_OUTPUT && code === 0)
     writeFileSync(
-      process.env.CO_ACTION_OUTPUT,
+      process.env.TOASTY_ACTION_OUTPUT,
       JSON.stringify(
         Object.fromEntries(
           Object.entries(outputs).filter(
@@ -419,7 +419,7 @@ if (
 ) {
   try {
     const payload = JSON.parse(readBounded(process.argv[2]));
-    process.exitCode = await runStep({ ...payload, root: "/run/co-job" });
+    process.exitCode = await runStep({ ...payload, root: "/run/toasty-job" });
   } catch (error) {
     console.error(`Workflow step failed: ${error.message}`);
     process.exitCode = 1;

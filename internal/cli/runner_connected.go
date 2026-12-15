@@ -90,13 +90,13 @@ func (runner *runnerEngine) capabilities() []string {
 		capabilities = append(capabilities, "workflow-artifacts-v1", "repository-action-outputs-v1")
 		if runner.githubAvailable == nil {
 			image := runnerDefaultImage
-			if value, present := os.LookupEnv("CO_MACHINE_IMAGE"); present {
+			if value, present := lookupEnv("MACHINE_IMAGE"); present {
 				image = value
 			}
 			available := false
 			if containsRunnerImageDigest(image) {
 				ctx, cancel := context.WithTimeout(runner.ctx, 10*time.Second)
-				data, err := exec.CommandContext(ctx, "podman", "image", "inspect", "--format", "{{ index .Config.Labels \"io.co.codes.github-actions\" }}", image).Output()
+				data, err := exec.CommandContext(ctx, "podman", "image", "inspect", "--format", "{{ index .Config.Labels \"io.toasty.sh.github-actions\" }}", image).Output()
 				cancel()
 				available = err == nil && strings.TrimSpace(string(data)) == "1"
 			}
@@ -218,7 +218,7 @@ func prepareConnectedRunner(ctx context.Context, id string, stderr io.Writer) (*
 	}
 	bounded, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	command := exec.CommandContext(bounded, "podman", "rm", "--force", "--time=0", "--filter", "label=io.co.codes.machine="+id)
+	command := exec.CommandContext(bounded, "podman", "rm", "--force", "--time=0", "--filter", "label=io.toasty.sh.machine="+id)
 	command.Stdout, command.Stderr = stderr, stderr
 	if err := command.Run(); err != nil {
 		file.Close()

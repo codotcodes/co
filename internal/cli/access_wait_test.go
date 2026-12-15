@@ -87,7 +87,7 @@ func TestCompiledAccessWaitRustParity(t *testing.T) {
 				mu.Lock()
 				calls = nil
 				mu.Unlock()
-				result := invoke(t, binary, root, args, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL})
+				result := invoke(t, binary, root, args, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL})
 				raw, _ := os.ReadFile(path)
 				stored, err := parseConfig(raw)
 				if err != nil {
@@ -175,7 +175,7 @@ func TestAccessWaitDeadlineCancellationAndConcurrentRecords(t *testing.T) {
 			pending[0]["requested_expires_unix"] = json.RawMessage(`1002`)
 			config["pending_agent_requests"], _ = json.Marshal(pending)
 			writeConfigFixture(t, path, config)
-			t.Setenv("CO_API_URL", server.URL)
+			t.Setenv("TOASTY_API_URL", server.URL)
 			var stdout, stderr bytes.Buffer
 			run := accessRuntime{now: func() time.Time { return now }, wait: func(ctx context.Context, delay time.Duration) error {
 				now = now.Add(delay)

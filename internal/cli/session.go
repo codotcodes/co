@@ -155,7 +155,7 @@ func whoami(stdout io.Writer) error {
 	}
 	token := config.stringValue("session_token")
 	if token == nil {
-		return errors.New("not signed in; run `co login`")
+		return errors.New("not signed in; run `toasty login`")
 	}
 	response, err := sessionRequest(config, http.MethodGet, "/api/auth/get-session", *token)
 	if err != nil {
@@ -168,7 +168,7 @@ func whoami(stdout io.Writer) error {
 	object, _ := body.(map[string]any)
 	user, exists := object["user"]
 	if !exists {
-		return errors.New("session is no longer valid; run `co login`")
+		return errors.New("session is no longer valid; run `toasty login`")
 	}
 	fields, _ := user.(map[string]any)
 	name, email := "unknown", "unknown"
@@ -195,11 +195,11 @@ func logout(stdout, stderr io.Writer) error {
 	if token != nil {
 		response, err := sessionRequest(config, http.MethodPost, "/api/auth/sign-out", *token)
 		if err != nil {
-			fmt.Fprintln(stderr, "co: warning: unable to reach the server; removing the local session")
+			fmt.Fprintln(stderr, "toasty: warning: unable to reach the server; removing the local session")
 		} else {
 			response.Body.Close()
 			if !(response.StatusCode >= 200 && response.StatusCode < 300) && response.StatusCode != 401 {
-				fmt.Fprintln(stderr, "co: warning: server did not confirm session revocation")
+				fmt.Fprintln(stderr, "toasty: warning: server did not confirm session revocation")
 			}
 		}
 	}

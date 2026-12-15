@@ -14,7 +14,7 @@ import (
 	"syscall"
 )
 
-const secretSetUsage = "usage: co secret set <NAME> --owner <OWNER> | --repo <OWNER/REPO> [--value-file <PATH>] [--reauth-file <PATH>]"
+const secretSetUsage = "usage: toasty secret set <NAME> --owner <OWNER> | --repo <OWNER/REPO> [--value-file <PATH>] [--reauth-file <PATH>]"
 
 type secretSetCommand struct {
 	Name                       string
@@ -38,9 +38,9 @@ Stdin and value files are read in full, preserving every byte, including newline
 Authentication is prompted on the terminal unless --reauth-file is given.
 
 Examples:
-  co secret set DATABASE_URL --owner my-org
-  co secret set DATABASE_URL --repo my-org/my-app
-  co secret set DATABASE_URL --owner my-org --value-file ./secret.txt
+  toasty secret set DATABASE_URL --owner my-org
+  toasty secret set DATABASE_URL --repo my-org/my-app
+  toasty secret set DATABASE_URL --owner my-org --value-file ./secret.txt
 `, secretSetUsage)
 	return err
 }
@@ -108,10 +108,10 @@ func secretCommand(args []string, stdin io.Reader, stdout io.Writer) error {
 		return secretHelp(stdout)
 	}
 	if len(args) == 0 {
-		return errors.New("unknown secret command None (try: `co secret set --help`)")
+		return errors.New("unknown secret command None (try: `toasty secret set --help`)")
 	}
 	if args[0] != "set" {
-		return fmt.Errorf("unknown secret command Some(%q) (try: `co secret set --help`)", args[0])
+		return fmt.Errorf("unknown secret command Some(%q) (try: `toasty secret set --help`)", args[0])
 	}
 	command, err := parseSecretSet(args[1:])
 	if err != nil {
@@ -174,7 +174,7 @@ func setWorkflowSecret(ctx context.Context, command secretSetCommand, stdin io.R
 		return errors.New("invalid secret API response")
 	}
 	if string(list["canManageSecrets"]) != "true" {
-		return fmt.Errorf("secret management on %s requires the owner role; run `co login` as the owner", label)
+		return fmt.Errorf("secret management on %s requires the owner role; run `toasty login` as the owner", label)
 	}
 	var entries []json.RawMessage
 	if err := json.Unmarshal(list["entries"], &entries); err != nil || entries == nil {

@@ -13,9 +13,9 @@ import (
 func defaultConfigPath() (string, error) {
 	home, present := os.LookupEnv("HOME")
 	if !present {
-		return "", errors.New("HOME is unset; set CO_CONFIG_DIR or XDG_CONFIG_HOME for co")
+		return "", errors.New("HOME is unset; set TOASTY_CONFIG_DIR or XDG_CONFIG_HOME for toasty")
 	}
-	return filepath.Join(home, ".config", "co", "config.json"), nil
+	return filepath.Join(home, ".config", "toasty", "config.json"), nil
 }
 
 func secureConfigDirectory(path string) error {

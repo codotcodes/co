@@ -7,8 +7,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: co version
-      placeholder: Output of co version
+      label: toasty version
+      placeholder: Output of toasty version
     validations: { required: true }
   - type: dropdown
     id: os

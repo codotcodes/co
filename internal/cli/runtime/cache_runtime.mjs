@@ -153,7 +153,7 @@ function restore(directory, entries) {
   }
 }
 
-export function runCache(inputs, cacheRoot = "/run/co-cache") {
+export function runCache(inputs, cacheRoot = "/run/toasty-cache") {
   const path = cachePath(
     inputs.path,
     process.env.GITHUB_WORKSPACE,

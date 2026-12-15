@@ -1,26 +1,30 @@
-name: co-codes-cli
-arch: ${CO_PACKAGE_ARCH}
+name: toasty-cli
+arch: ${TOASTY_PACKAGE_ARCH}
 platform: linux
-version: ${CO_PACKAGE_VERSION}
+version: ${TOASTY_PACKAGE_VERSION}
 release: 1
 section: utils
 priority: optional
-maintainer: co.codes <hello@co.codes>
-description: Human command-line client for co.codes
-homepage: https://co.codes
+maintainer: toasty.sh <hello@toasty.sh>
+description: Human command-line client for toasty.sh
+homepage: https://toasty.sh
 license: MIT OR Apache-2.0
 depends:
   - git
   - ca-certificates
 contents:
-  - src: ${CO_PACKAGE_BINARY}
-    dst: /usr/bin/co
+  - src: ${TOASTY_PACKAGE_BINARY}
+    dst: /usr/bin/toasty
     expand: true
     file_info:
       mode: 0755
+  # tsy is a short alias for the same program.
+  - src: toasty
+    dst: /usr/bin/tsy
+    type: symlink
   - src: LICENSE-MIT
-    dst: /usr/share/licenses/co-codes-cli/LICENSE-MIT
+    dst: /usr/share/licenses/toasty-cli/LICENSE-MIT
   - src: LICENSE-APACHE
-    dst: /usr/share/licenses/co-codes-cli/LICENSE-APACHE
+    dst: /usr/share/licenses/toasty-cli/LICENSE-APACHE
   - src: docs/install.md
-    dst: /usr/share/doc/co-codes-cli/install.md
+    dst: /usr/share/doc/toasty-cli/install.md

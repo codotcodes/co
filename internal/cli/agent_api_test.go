@@ -44,7 +44,7 @@ func TestCompiledAgentAccessAndAttestationRustParity(t *testing.T) {
 						io.WriteString(writer, `{"message":"repository denied"}`)
 						return
 					}
-					io.WriteString(writer, `{"name":"repo","description":"<bytes> 日本語","count":18446744073709551615,"urls":{"self":"`+api+`/t:`+fixtureAgentToken+`/owner/repo","clone":"https://git.co.codes/owner/repo.git"}}`)
+					io.WriteString(writer, `{"name":"repo","description":"<bytes> 日本語","count":18446744073709551615,"urls":{"self":"`+api+`/t:`+fixtureAgentToken+`/owner/repo","clone":"https://git.toasty.sh/owner/repo.git"}}`)
 					return
 				}
 				writes++
@@ -96,9 +96,9 @@ func TestCompiledAgentAccessAndAttestationRustParity(t *testing.T) {
 			}
 			writeConfigFixture(t, path, config)
 			before, _ := os.ReadFile(path)
-			env := []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + api}
+			env := []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + api}
 			if agent != "" {
-				env = append(env, "CO_AGENT_ID="+agent)
+				env = append(env, "TOASTY_AGENT_ID="+agent)
 			}
 			var expected observation
 			var expectedCalls []string
@@ -177,7 +177,7 @@ func TestAgentViewHonorsSelectedIdentityAndRejectsSecretDocuments(t *testing.T) 
 		return append(grants, other)
 	})
 	writeConfigFixture(t, path, config)
-	env := []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL, "CO_AGENT_ID=agent"}
+	env := []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL, "TOASTY_AGENT_ID=agent"}
 	result := invoke(t, goBinary, root, []string{"access", "view", "owner/repo"}, env)
 	if result.Code != 0 || calls.Load() != 2 {
 		t.Fatal("selected identity did not scope the pull grant", result)
@@ -188,7 +188,7 @@ func TestAgentViewHonorsSelectedIdentityAndRejectsSecretDocuments(t *testing.T) 
 		t.Fatal("secret-bearing document was rendered")
 	}
 	before := calls.Load()
-	result = invoke(t, goBinary, root, []string{"access", "view", "owner/repo"}, append(env, "CO_AGENT_ID=missing"))
+	result = invoke(t, goBinary, root, []string{"access", "view", "owner/repo"}, append(env, "TOASTY_AGENT_ID=missing"))
 	if result.Code != 1 || calls.Load() != before {
 		t.Fatal("selected identity silently substituted another grant")
 	}

@@ -96,8 +96,8 @@ func TestCompiledDeviceLoginRustParity(t *testing.T) {
 			api = server.URL
 			browser := filepath.Join(root, "bin", "fixture-browser")
 			log := filepath.Join(root, "browser.log")
-			writeFixture(t, browser, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$CO_BROWSER_LOG\"\n", 0500)
-			env := []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + api, "BROWSER=" + browser, "CO_BROWSER_LOG=" + log, "PATH=" + filepath.Dir(browser), "XDG_DATA_HOME=" + filepath.Join(root, "data"), "XDG_DATA_DIRS=" + filepath.Join(root, "data"), "CO_AGENT_ID=unrelated-agent"}
+			writeFixture(t, browser, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$TOASTY_BROWSER_LOG\"\n", 0500)
+			env := []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + api, "BROWSER=" + browser, "TOASTY_BROWSER_LOG=" + log, "PATH=" + filepath.Dir(browser), "XDG_DATA_HOME=" + filepath.Join(root, "data"), "XDG_DATA_DIRS=" + filepath.Join(root, "data"), "TOASTY_AGENT_ID=unrelated-agent"}
 			if scenario.noBrowser {
 				env = append(env, "BROWSER=not-present")
 			}
@@ -225,7 +225,7 @@ func TestDeviceLoginDeadlineDefaultsAndConcurrentProfile(t *testing.T) {
 			}))
 			defer server.Close()
 			api = server.URL
-			t.Setenv("CO_API_URL", api)
+			t.Setenv("TOASTY_API_URL", api)
 			storedAPI := api
 			if mode == "api-binding" {
 				storedAPI = "https://previous.example.invalid"
@@ -297,12 +297,12 @@ func TestDeviceLoginRefusesForeignCredentialProfile(t *testing.T) {
 	path := isolatedConfig(t)
 	writeConfigFixture(t, path, fullConfig("https://previous.example.invalid"))
 	before, _ := os.ReadFile(path)
-	t.Setenv("CO_API_URL", "http://127.0.0.1:1")
+	t.Setenv("TOASTY_API_URL", "http://127.0.0.1:1")
 	err := deviceLogin(t.Context(), io.Discard, loginRuntime{now: time.Now, wait: waitForDevice, open: func(context.Context, string) error {
 		t.Fatal("foreign credential profile opened a browser")
 		return nil
 	}})
-	if err == nil || !strings.Contains(err.Error(), "separate CO_CONFIG_DIR") {
+	if err == nil || !strings.Contains(err.Error(), "separate TOASTY_CONFIG_DIR") {
 		t.Fatal("foreign credentials were rebound", err)
 	}
 	after, _ := os.ReadFile(path)

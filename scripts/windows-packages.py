@@ -11,8 +11,8 @@ import sys
 import zipfile
 
 TARGET = "x86_64-pc-windows-msvc"
-ASSET = f"co-{TARGET}.zip"
-RELEASES = "https://github.com/codotcodes/co/releases/download"
+ASSET = f"toasty-{TARGET}.zip"
+RELEASES = "https://github.com/toastydotsh/toasty/releases/download"
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -28,12 +28,12 @@ def sha256(data):
 
 def check_pe(binary):
     if len(binary) < 64 or binary[:2] != b"MZ":
-        raise ValueError("co.exe is not a Windows PE executable")
+        raise ValueError("toasty.exe is not a Windows PE executable")
     offset = struct.unpack_from("<I", binary, 60)[0]
     if offset > len(binary) - 6 or binary[offset:offset + 4] != b"PE\0\0":
         raise ValueError("invalid PE header")
     if struct.unpack_from("<H", binary, offset + 4)[0] != 0x8664:
-        raise ValueError("co.exe must be a native x64 executable")
+        raise ValueError("toasty.exe must be a native x64 executable")
 
 
 def checksum_file(path):
@@ -48,16 +48,18 @@ def build_archive(version, executable, source, output):
     binary = executable.read_bytes()
     check_pe(binary)
     actual = subprocess.check_output([str(executable.resolve()), "version"], text=True).strip()
-    if actual != f"co {version}":
+    if actual != f"toasty {version}":
         raise ValueError(f"binary version does not match tag: {actual}")
     output.mkdir(parents=True, exist_ok=True)
     archive = output / ASSET
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as package:
-        package.writestr("co.exe", binary)
+        package.writestr("toasty.exe", binary)
+        # tsy is a short alias for the same program; Windows ships it as a copy.
+        package.writestr("tsy.exe", binary)
         for name in ["README.md", "LICENSE-MIT", "LICENSE-APACHE"]:
             package.write(ROOT / name, name)
         package.write(ROOT / "docs/install.md", "install.md")
-        package.writestr("co-release.json", json.dumps({
+        package.writestr("toasty-release.json", json.dumps({
             "version": version, "target": TARGET, "sourceCommit": source,
             "binarySha256": sha256(binary)
         }, indent=2) + "\n")
@@ -73,12 +75,15 @@ def verify_archive(version, directory):
     with zipfile.ZipFile(archive) as package:
         names = package.namelist()
         if len(set(names)) != len(names) or set(names) != {
-            "co.exe", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "install.md", "co-release.json"
+            "toasty.exe", "tsy.exe", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "install.md",
+            "toasty-release.json",
         }:
             raise ValueError("unexpected or duplicate files in Windows archive")
-        binary = package.read("co.exe")
+        binary = package.read("toasty.exe")
         check_pe(binary)
-        metadata = json.loads(package.read("co-release.json"))
+        if package.read("tsy.exe") != binary:
+            raise ValueError("tsy.exe must be the same program as toasty.exe")
+        metadata = json.loads(package.read("toasty-release.json"))
         if metadata.get("version") != version or metadata.get("target") != TARGET:
             raise ValueError("archive version or architecture does not match")
         if metadata.get("binarySha256") != sha256(binary):
@@ -102,45 +107,48 @@ def generate(version, directory, output, fixture_origin=None, fixture_version=No
     # Validate everything before creating any package metadata.
     output.mkdir(parents=True, exist_ok=True)
     scoop = {
-        "version": package_version, "description": "Human command-line client for co.codes",
-        "homepage": "https://co.codes", "license": "MIT OR Apache-2.0",
-        "architecture": {"64bit": {"url": url, "hash": digest}}, "bin": "co.exe"
+        "version": package_version, "description": "Human command-line client for toasty.sh",
+        "homepage": "https://toasty.sh", "license": "MIT OR Apache-2.0",
+        "architecture": {"64bit": {"url": url, "hash": digest}}, "bin": ["toasty.exe", "tsy.exe"]
     }
     if not fixture_origin:
-        scoop["checkver"] = {"github": "https://github.com/codotcodes/co"}
+        scoop["checkver"] = {"github": "https://github.com/toastydotsh/toasty"}
         scoop["autoupdate"] = {"architecture": {"64bit": {
             "url": f"{RELEASES}/v$version/{ASSET}", "hash": {"url": "$url.sha256"}
         }}}
-    (output / "co-codes-cli.json").write_text(json.dumps(scoop, indent=4) + "\n", encoding="utf-8")
+    (output / "toasty-cli.json").write_text(json.dumps(scoop, indent=4) + "\n", encoding="utf-8")
     winget = output / "winget"
     winget.mkdir(exist_ok=True)
-    common = f"PackageIdentifier: CoCodes.Co\nPackageVersion: {package_version}\n"
+    common = f"PackageIdentifier: Toasty.Toasty\nPackageVersion: {package_version}\n"
     schema = "# yaml-language-server: $schema=https://aka.ms/winget-manifest.{}.1.10.0.schema.json\n\n"
-    (winget / "CoCodes.Co.yaml").write_text(schema.format("version") + common + "DefaultLocale: en-US\nManifestType: version\nManifestVersion: 1.10.0\n", encoding="utf-8")
-    (winget / "CoCodes.Co.locale.en-US.yaml").write_text(schema.format("defaultLocale") + common + """PackageLocale: en-US
-Publisher: co.codes
-PublisherUrl: https://co.codes
-PackageName: co
-PackageUrl: https://github.com/codotcodes/co
+    (winget / "Toasty.Toasty.yaml").write_text(schema.format("version") + common + "DefaultLocale: en-US\nManifestType: version\nManifestVersion: 1.10.0\n", encoding="utf-8")
+    (winget / "Toasty.Toasty.locale.en-US.yaml").write_text(schema.format("defaultLocale") + common + """PackageLocale: en-US
+Publisher: toasty.sh
+PublisherUrl: https://toasty.sh
+PackageName: toasty
+PackageUrl: https://github.com/toastydotsh/toasty
 License: MIT OR Apache-2.0
-LicenseUrl: https://github.com/codotcodes/co/blob/main/LICENSE-MIT
-ShortDescription: Human command-line client for co.codes
-Moniker: co-codes-cli
+LicenseUrl: https://github.com/toastydotsh/toasty/blob/main/LICENSE-MIT
+ShortDescription: Human command-line client for toasty.sh
+Moniker: toasty
 Tags:
 - git
 - cli
 ManifestType: defaultLocale
 ManifestVersion: 1.10.0
 """, encoding="utf-8")
-    (winget / "CoCodes.Co.installer.yaml").write_text(schema.format("installer") + common + f"""InstallerType: zip
+    (winget / "Toasty.Toasty.installer.yaml").write_text(schema.format("installer") + common + f"""InstallerType: zip
 NestedInstallerType: portable
 NestedInstallerFiles:
-- RelativeFilePath: co.exe
-  PortableCommandAlias: co
+- RelativeFilePath: toasty.exe
+  PortableCommandAlias: toasty
+- RelativeFilePath: tsy.exe
+  PortableCommandAlias: tsy
 MinimumOSVersion: 10.0.17763.0
 UpgradeBehavior: install
 Commands:
-- co
+- toasty
+- tsy
 Installers:
 - Architecture: x64
   InstallerUrl: {url}
@@ -151,40 +159,40 @@ ManifestVersion: 1.10.0
     chocolatey = output / "chocolatey"
     tools = chocolatey / "tools"
     tools.mkdir(parents=True, exist_ok=True)
-    (chocolatey / "co-codes-cli.nuspec").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
+    (chocolatey / "toasty-cli.nuspec").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
-    <id>co-codes-cli</id>
+    <id>toasty-cli</id>
     <version>{package_version}</version>
-    <title>co CLI</title>
-    <authors>co.codes</authors>
-    <owners>co.codes</owners>
-    <projectUrl>https://co.codes</projectUrl>
-    <projectSourceUrl>https://github.com/codotcodes/co</projectSourceUrl>
-    <packageSourceUrl>https://github.com/codotcodes/co/blob/main/scripts/windows-packages.py</packageSourceUrl>
-    <licenseUrl>https://github.com/codotcodes/co/blob/main/LICENSE-MIT</licenseUrl>
+    <title>toasty CLI</title>
+    <authors>toasty.sh</authors>
+    <owners>toasty.sh</owners>
+    <projectUrl>https://toasty.sh</projectUrl>
+    <projectSourceUrl>https://github.com/toastydotsh/toasty</projectSourceUrl>
+    <packageSourceUrl>https://github.com/toastydotsh/toasty/blob/main/scripts/windows-packages.py</packageSourceUrl>
+    <licenseUrl>https://github.com/toastydotsh/toasty/blob/main/LICENSE-MIT</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
-    <summary>Human command-line client for co.codes</summary>
-    <description>Authorize this machine, inspect repositories, and authenticate Git with the co.codes command-line client.</description>
-    <releaseNotes>https://github.com/codotcodes/co/releases/tag/v{version}</releaseNotes>
-    <tags>co codes git cli</tags>
+    <summary>Human command-line client for toasty.sh</summary>
+    <description>Authorize this machine, inspect repositories, and authenticate Git with the toasty.sh command-line client.</description>
+    <releaseNotes>https://github.com/toastydotsh/toasty/releases/tag/v{version}</releaseNotes>
+    <tags>toasty git cli</tags>
   </metadata>
   <files><file src="tools\\**" target="tools" /></files>
 </package>
 """, encoding="utf-8")
     (tools / "chocolateyinstall.ps1").write_text(f"""$ErrorActionPreference = 'Stop'
-if ((Get-OSArchitectureWidth) -ne 64) {{ throw 'co requires 64-bit Windows' }}
+if ((Get-OSArchitectureWidth) -ne 64) {{ throw 'toasty requires 64-bit Windows' }}
 $toolsDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
-Install-ChocolateyZipPackage -PackageName 'co-codes-cli' -Url64bit '{url}' -Checksum64 '{digest}' -ChecksumType64 'sha256' -UnzipLocation $toolsDir
+Install-ChocolateyZipPackage -PackageName 'toasty-cli' -Url64bit '{url}' -Checksum64 '{digest}' -ChecksumType64 'sha256' -UnzipLocation $toolsDir
 """, encoding="utf-8")
     (tools / "chocolateyuninstall.ps1").write_text(f"""$ErrorActionPreference = 'Stop'
-Uninstall-ChocolateyZipPackage -PackageName 'co-codes-cli' -ZipFileName '{ASSET}'
+Uninstall-ChocolateyZipPackage -PackageName 'toasty-cli' -ZipFileName '{ASSET}'
 """, encoding="utf-8")
-    with zipfile.ZipFile(output / "co-winget.zip", "w", zipfile.ZIP_DEFLATED) as package:
+    with zipfile.ZipFile(output / "toasty-winget.zip", "w", zipfile.ZIP_DEFLATED) as package:
         for path in sorted(winget.iterdir()):
             package.write(path, path.name)
-    checksum_file(output / "co-winget.zip")
-    checksum_file(output / "co-codes-cli.json")
+    checksum_file(output / "toasty-winget.zip")
+    checksum_file(output / "toasty-cli.json")
     (output / "windows-packages.json").write_text(json.dumps({
         **metadata, "archive": ASSET, "archiveSha256": digest, "installerUrl": url,
         "packageVersion": package_version, "fixture": bool(fixture_origin)

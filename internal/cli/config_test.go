@@ -15,7 +15,7 @@ import (
 func isolatedConfig(t *testing.T) string {
 	t.Helper()
 	root := filepath.Join(t.TempDir(), "profile")
-	t.Setenv("CO_CONFIG_DIR", root)
+	t.Setenv("TOASTY_CONFIG_DIR", root)
 	return filepath.Join(root, "config.json")
 }
 
@@ -44,32 +44,64 @@ func writeConfigFixture(t *testing.T, path string, config configuration) {
 	writeFixture(t, path, string(data), 0600)
 }
 
+func TestConfigPathKeepsLegacyDirectoryUntilRenamed(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("CO_CONFIG_DIR", "")
+	t.Setenv("TOASTY_CONFIG_DIR", "")
+	t.Setenv("XDG_CONFIG_HOME", root)
+	if err := os.Mkdir(filepath.Join(root, "co"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if path, _ := configPath(); path != filepath.Join(root, "co", "config.json") {
+		t.Fatal("existing co configuration ignored:", path)
+	}
+	if err := os.Mkdir(filepath.Join(root, "toasty"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if path, _ := configPath(); path != filepath.Join(root, "toasty", "config.json") {
+		t.Fatal("toasty configuration not preferred:", path)
+	}
+}
+
+func TestToastyEnvironmentOverridesLegacyNames(t *testing.T) {
+	t.Setenv("TOASTY_CONFIG_DIR", "")
+	os.Unsetenv("TOASTY_CONFIG_DIR")
+	t.Setenv("CO_CONFIG_DIR", "/legacy")
+	if path, _ := configPath(); path != filepath.Join("/legacy", "config.json") {
+		t.Fatal("legacy CO_CONFIG_DIR ignored:", path)
+	}
+	t.Setenv("TOASTY_CONFIG_DIR", "/current")
+	if path, _ := configPath(); path != filepath.Join("/current", "config.json") {
+		t.Fatal("TOASTY_CONFIG_DIR not preferred:", path)
+	}
+}
+
 func TestConfigPathsAndAPISelection(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("CO_CONFIG_DIR", root)
+	t.Setenv("TOASTY_CONFIG_DIR", root)
 	if path, err := configPath(); err != nil || path != filepath.Join(root, "config.json") {
 		t.Fatal(path, err)
 	}
-	t.Setenv("CO_CONFIG_DIR", "")
+	t.Setenv("TOASTY_CONFIG_DIR", "")
 	t.Setenv("XDG_CONFIG_HOME", "")
-	if path, err := configPath(); err != nil || path != filepath.Join("co", "config.json") {
+	if path, err := configPath(); err != nil || path != filepath.Join("toasty", "config.json") {
 		t.Fatal(path, err)
 	}
 	t.Setenv("XDG_CONFIG_HOME", root)
-	if path, _ := configPath(); path != filepath.Join(root, "co", "config.json") {
+	if path, _ := configPath(); path != filepath.Join(root, "toasty", "config.json") {
 		t.Fatal(path)
 	}
-	t.Setenv("CO_API_URL", "")
+	t.Setenv("TOASTY_API_URL", "")
 	config := fullConfig("https://stored.invalid///")
 	if effectiveAPI(config) != "" {
 		t.Fatal("explicit empty API override fell back")
 	}
-	os.Unsetenv("CO_API_URL")
+	os.Unsetenv("TOASTY_API_URL")
 	if effectiveAPI(config) != "https://stored.invalid" {
 		t.Fatal("stored API ignored")
 	}
 	config["api_url"] = json.RawMessage("null")
-	if effectiveAPI(config) != "https://api.co.codes" {
+	if effectiveAPI(config) != "https://api.toasty.sh" {
 		t.Fatal("wrong default API")
 	}
 }

@@ -26,8 +26,9 @@ class Packages(unittest.TestCase):
         metadata.update(overrides)
         archive = root / packages.ASSET
         with zipfile.ZipFile(archive, "w") as package:
-            package.writestr("co.exe", binary)
-            package.writestr("co-release.json", json.dumps(metadata))
+            package.writestr("toasty.exe", binary)
+            package.writestr("tsy.exe", binary)
+            package.writestr("toasty-release.json", json.dumps(metadata))
             for name in ["README.md", "LICENSE-MIT", "LICENSE-APACHE", "install.md"]:
                 package.writestr(name, "fixture only")
         packages.checksum_file(archive)
@@ -44,9 +45,9 @@ class Packages(unittest.TestCase):
             url = metadata["installerUrl"]
             self.assertEqual(metadata["sourceCommit"], "a" * 40)
             self.assertFalse(metadata["fixture"])
-            scoop = json.loads((output / "co-codes-cli.json").read_text())
+            scoop = json.loads((output / "toasty-cli.json").read_text())
             self.assertEqual(scoop["architecture"]["64bit"], {"hash": digest, "url": url})
-            self.assertIn(digest.upper(), (output / "winget/CoCodes.Co.installer.yaml").read_text())
+            self.assertIn(digest.upper(), (output / "winget/Toasty.Toasty.installer.yaml").read_text())
             self.assertIn(url, (output / "chocolatey/tools/chocolateyinstall.ps1").read_text())
             self.assertIn(digest, (output / "chocolatey/tools/chocolateyinstall.ps1").read_text())
 
@@ -85,12 +86,12 @@ class Packages(unittest.TestCase):
             self.assertTrue(json.loads((root / "output/windows-packages.json").read_text())["fixture"])
 
     def test_archive_layout_and_actual_pe_machine_must_match(self):
-        for member in ['../co.exe', 'co.exe']:
+        for member in ['../toasty.exe', 'toasty.exe']:
             with self.subTest(member=member), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 archive = self.fixture(root)
                 with warnings.catch_warnings():
-                    warnings.filterwarnings('ignore', message="Duplicate name: 'co.exe'", category=UserWarning)
+                    warnings.filterwarnings('ignore', message="Duplicate name: 'toasty.exe'", category=UserWarning)
                     with zipfile.ZipFile(archive, 'a') as package:
                         package.writestr(member, b'not executable')
                 packages.checksum_file(archive)

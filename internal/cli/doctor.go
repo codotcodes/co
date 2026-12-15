@@ -35,9 +35,9 @@ func doctor(stdout io.Writer) error {
 	if _, err := fmt.Fprintf(stdout, "api       ok (%s)\nconfig    %s\n", api, path); err != nil {
 		return err
 	}
-	status := "absent (run `co login`)"
+	status := "absent (run `toasty login`)"
 	if config.stringValue("session_token") != nil {
-		status = "invalid (run `co login`)"
+		status = "invalid (run `toasty login`)"
 		if credential, err := agentHumanCredential(config); err == nil {
 			if session, err := requestAPI(ctx, api, "GET", "/api/auth/get-session", credential, nil); err == nil {
 				session.Body.Close()

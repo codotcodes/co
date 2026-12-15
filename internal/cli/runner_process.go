@@ -49,7 +49,7 @@ func runnerCheckout(ctx context.Context, job runnerAssignment, root, api string)
 			environment["GIT_TERMINAL_PROMPT"] = "0"
 			environment["GIT_CONFIG_COUNT"] = "3"
 			environment["GIT_CONFIG_KEY_0"] = "http.extraHeader"
-			environment["GIT_CONFIG_VALUE_0"] = "Authorization: Basic " + base64.StdEncoding.EncodeToString([]byte("co:"+job.Token))
+			environment["GIT_CONFIG_VALUE_0"] = "Authorization: Basic " + base64.StdEncoding.EncodeToString([]byte("toasty:"+job.Token))
 			environment["GIT_CONFIG_KEY_1"], environment["GIT_CONFIG_VALUE_1"] = "http.followRedirects", "false"
 			environment["GIT_CONFIG_KEY_2"], environment["GIT_CONFIG_VALUE_2"] = "credential.helper", ""
 		}
@@ -170,7 +170,7 @@ func executeRunnerStep(ctx context.Context, image, checkout string, step runnerS
 	if !valid || network != "none" && !rootlessRunnerOutbound(ctx) {
 		return fail("Outbound actions require rootless networking and an explicit action environment.")
 	}
-	workspace, err := os.MkdirTemp("", "co-step-")
+	workspace, err := os.MkdirTemp("", "toasty-step-")
 	if err != nil {
 		return fail("Unable to prepare the workflow environment.")
 	}
@@ -193,7 +193,7 @@ func executeRunnerStep(ctx context.Context, image, checkout string, step runnerS
 		return fail("Unable to prepare verified action inputs.")
 	}
 	container := fmt.Sprintf("co-%s-%d", job.ID, index)
-	args := []string{"run", "--rm", "--pull=never", "--name", container, "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--pids-limit=256", "--userns=keep-id", "--tmpfs=/tmp:rw,nosuid,nodev,size=64m", "--workdir=/workspace", "--env=HOME=/tmp", "--env=PATH=/usr/local/bin:/usr/bin:/bin", "--network=" + network, fmt.Sprintf("--memory=%dm", job.RAMMiB), "--label=io.co.codes.machine=" + job.MachineID, fmt.Sprintf("--memory-swap=%dm", job.RAMMiB), fmt.Sprintf("--cpus=%d", job.VCPUs), "--volume=" + environmentFile + ":/run/co-environment.sh:ro,Z"}
+	args := []string{"run", "--rm", "--pull=never", "--name", container, "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--pids-limit=256", "--userns=keep-id", "--tmpfs=/tmp:rw,nosuid,nodev,size=64m", "--workdir=/workspace", "--env=HOME=/tmp", "--env=PATH=/usr/local/bin:/usr/bin:/bin", "--network=" + network, fmt.Sprintf("--memory=%dm", job.RAMMiB), "--label=io.toasty.sh.machine=" + job.MachineID, fmt.Sprintf("--memory-swap=%dm", job.RAMMiB), fmt.Sprintf("--cpus=%d", job.VCPUs), "--volume=" + environmentFile + ":/run/toasty-environment.sh:ro,Z"}
 	if len(step.ActionFiles) > 0 {
 		args = append(args, "--volume="+inputs+":/inputs:ro,Z")
 	}
@@ -203,7 +203,7 @@ func executeRunnerStep(ctx context.Context, image, checkout string, step runnerS
 		if err := os.Mkdir(outputs, 0700); err != nil {
 			outputs = ""
 		} else {
-			args = append(args, "--volume="+outputs+":/run/co-action-output:rw,Z")
+			args = append(args, "--volume="+outputs+":/run/toasty-action-output:rw,Z")
 		}
 	}
 	args = append(args, "--volume="+checkout+":/workspace:rw,Z")
@@ -212,10 +212,10 @@ func executeRunnerStep(ctx context.Context, image, checkout string, step runnerS
 			return fail("Unable to prepare the GitHub-compatible job runtime.")
 		}
 		if cacheRoot != "" {
-			args = append(args, "--volume="+cacheRoot+":/run/co-cache:ro,z")
+			args = append(args, "--volume="+cacheRoot+":/run/toasty-cache:ro,z")
 		}
-		args = append(args, "--volume="+runtimeRoot+":/run/co-job:rw,Z")
-		for _, asset := range []struct{ source, target string }{{"command_files.mjs", "command_files.mjs"}, {"cache_runtime.mjs", "cache_runtime.mjs"}, {"action_runtime.mjs", "co-action.mjs"}} {
+		args = append(args, "--volume="+runtimeRoot+":/run/toasty-job:rw,Z")
+		for _, asset := range []struct{ source, target string }{{"command_files.mjs", "command_files.mjs"}, {"cache_runtime.mjs", "cache_runtime.mjs"}, {"action_runtime.mjs", "toasty-action.mjs"}} {
 			data, err := runnerRuntime.ReadFile("runtime/" + asset.source)
 			path := filepath.Join(workspace, asset.source)
 			if err != nil || os.WriteFile(path, data, 0600) != nil {
@@ -232,18 +232,18 @@ func executeRunnerStep(ctx context.Context, image, checkout string, step runnerS
 		if err != nil || os.WriteFile(payloadPath, payload, 0600) != nil {
 			return fail("Unable to prepare the GitHub-compatible job runtime.")
 		}
-		args = append(args, "--volume="+payloadPath+":/run/co-step.json:ro,Z")
+		args = append(args, "--volume="+payloadPath+":/run/toasty-step.json:ro,Z")
 	}
-	script := ". /run/co-environment.sh\n"
+	script := ". /run/toasty-environment.sh\n"
 	if outputs != "" {
-		script += "export CO_ACTION_OUTPUT=/run/co-action-output/outputs.json\n"
+		script += "export TOASTY_ACTION_OUTPUT=/run/toasty-action-output/outputs.json\n"
 	}
 	if step.GitHub {
-		script += "exec /usr/local/bin/node /run/command_files.mjs /run/co-step.json"
+		script += "exec /usr/local/bin/node /run/command_files.mjs /run/toasty-step.json"
 	} else {
 		script += "exec /bin/sh -e -c \"$1\""
 	}
-	args = append(args, image, "/bin/sh", "-e", "-c", script, "co-step", step.Run)
+	args = append(args, image, "/bin/sh", "-e", "-c", script, "toasty-step", step.Run)
 	child, err := runnerProcess("podman", args)
 	if err != nil {
 		return fail("Unable to start container: " + processError(err))

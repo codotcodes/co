@@ -34,7 +34,7 @@ func TestAgentHelperCancellationStillQuits(t *testing.T) {
 	before, _ := os.ReadFile(path)
 	command := exec.Command(goBinary, "git-credential", "get")
 	command.Dir = root
-	command.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + root, "CO_AGENT_ID=agent", "CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + server.URL}
+	command.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + root, "TOASTY_AGENT_ID=agent", "TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + server.URL}
 	command.Stdin = strings.NewReader(agentGitInput)
 	var stdout, stderr bytes.Buffer
 	command.Stdout, command.Stderr = &stdout, &stderr

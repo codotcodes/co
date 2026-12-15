@@ -14,7 +14,7 @@ import (
 	"syscall"
 )
 
-const repoCreateUsage = "usage: co repo create [--public | --private] [--json] <[owner/]name>"
+const repoCreateUsage = "usage: toasty repo create [--public | --private] [--json] <[owner/]name>"
 
 type createRepositoryCommand struct {
 	Name       string  `json:"name"`
@@ -78,13 +78,13 @@ func repositoryCommand(args []string, stdout, stderr io.Writer) error {
 		switch args[0] {
 		case "view":
 			if len(args) < 2 {
-				return errors.New("usage: co repo view <owner/repo>")
+				return errors.New("usage: toasty repo view <owner/repo>")
 			}
 			return viewRepository(ctx, args[1], stdout)
 		case "create":
 			for _, arg := range args[1:] {
 				if arg == "--help" || arg == "-h" {
-					_, err := fmt.Fprintf(stdout, "%s\nCreate in your personal namespace by default, with private visibility.\nUse --json for machine-readable output. Requires `co login`.\n", repoCreateUsage)
+					_, err := fmt.Fprintf(stdout, "%s\nCreate in your personal namespace by default, with private visibility.\nUse --json for machine-readable output. Requires `toasty login`.\n", repoCreateUsage)
 					return err
 				}
 			}
@@ -95,7 +95,7 @@ func repositoryCommand(args []string, stdout, stderr io.Writer) error {
 			return createRepository(ctx, command, stdout, stderr)
 		}
 	}
-	return fmt.Errorf("usage: co repo view <owner/repo>\n%s", repoCreateUsage)
+	return fmt.Errorf("usage: toasty repo view <owner/repo>\n%s", repoCreateUsage)
 }
 
 func viewRepository(ctx context.Context, spec string, stdout io.Writer) error {
@@ -133,7 +133,7 @@ func viewRepository(ctx context.Context, spec string, stdout io.Writer) error {
 		}
 		return fallback
 	}
-	_, err = fmt.Fprintf(stdout, "%s/%s\n  visibility      %s\n  default branch  %s\n  web             https://co.codes/%s/%s\n", field("owner", owner), field("name", name), field("visibility", "unknown"), field("defaultBranch", "unknown"), owner, name)
+	_, err = fmt.Fprintf(stdout, "%s/%s\n  visibility      %s\n  default branch  %s\n  web             https://toasty.sh/%s/%s\n", field("owner", owner), field("name", name), field("visibility", "unknown"), field("defaultBranch", "unknown"), owner, name)
 	return err
 }
 
@@ -183,12 +183,12 @@ func createRepository(ctx context.Context, command createRepositoryCommand, stdo
 			return err
 		}
 	} else {
-		if _, err := fmt.Fprintf(stdout, "Created %s/%s (%s)\n  web  https://co.codes/%s/%s\n  git  https://%s/%s/%s.git\n", owner, name, visibility, owner, name, gitHostForAPI(effectiveAPI(config)), owner, name); err != nil {
+		if _, err := fmt.Fprintf(stdout, "Created %s/%s (%s)\n  web  https://toasty.sh/%s/%s\n  git  https://%s/%s/%s.git\n", owner, name, visibility, owner, name, gitHostForAPI(effectiveAPI(config)), owner, name); err != nil {
 			return err
 		}
 	}
 	if string(record["created"]) == "false" {
-		_, err = fmt.Fprintln(stderr, "co: repository registered, but Git storage initialization was not confirmed; check the repository before pushing")
+		_, err = fmt.Fprintln(stderr, "toasty: repository registered, but Git storage initialization was not confirmed; check the repository before pushing")
 	}
 	return err
 }

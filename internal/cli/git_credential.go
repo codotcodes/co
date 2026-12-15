@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 )
 
-const credentialUsage = "usage: co git-credential get|store|erase"
+const credentialUsage = "usage: toasty git-credential get|store|erase"
 
 type gitCredentialRequest struct {
 	protocol, host string
@@ -24,20 +24,20 @@ func (request gitCredentialRequest) gitHost() string {
 		return ""
 	}
 	switch request.host {
-	case "git.co.codes", "git.co.codes:443":
-		return "git.co.codes"
-	case "git.codevved.com", "git.codevved.com:443":
-		return "git.codevved.com"
+	case "git.toasty.sh", "git.toasty.sh:443":
+		return "git.toasty.sh"
+	case "git.toasty.codes", "git.toasty.codes:443":
+		return "git.toasty.codes"
 	}
 	return ""
 }
 
 func gitHostForAPI(api string) string {
 	switch strings.TrimRight(api, "/") {
-	case "https://api.codevved.com", "https://api.codevved.com:443":
-		return "git.codevved.com"
+	case "https://api.toasty.codes", "https://api.toasty.codes:443":
+		return "git.toasty.codes"
 	default:
-		return "git.co.codes"
+		return "git.toasty.sh"
 	}
 }
 
@@ -70,7 +70,7 @@ func parseGitCredential(input string) gitCredentialRequest {
 }
 
 func gitCredentialCommand(args []string, stdin io.Reader, stdout io.Writer) (result error) {
-	_, agentMode := os.LookupEnv("CO_AGENT_ID")
+	_, agentMode := lookupEnv("AGENT_ID")
 	get := len(args) == 1 && args[0] == "get"
 	defer func() {
 		if agentMode && result != nil && (get || len(args) != 1) {
@@ -106,7 +106,7 @@ func gitCredentialCommand(args []string, stdin io.Reader, stdout io.Writer) (res
 		if host == "" {
 			return errors.New("agent credential request is outside supported HTTPS Git hosts")
 		}
-		if api, present := os.LookupEnv("CO_API_URL"); present && host != gitHostForAPI(api) {
+		if api, present := lookupEnv("API_URL"); present && host != gitHostForAPI(api) {
 			return fmt.Errorf("agent credential request is outside %s", gitHostForAPI(api))
 		}
 		config, err := loadConfig()
@@ -117,7 +117,7 @@ func gitCredentialCommand(args []string, stdin io.Reader, stdout io.Writer) (res
 			return fmt.Errorf("agent credential request is outside %s", gitHostForAPI(effectiveAPI(config)))
 		}
 		if request.path == nil {
-			return errors.New("agent credentials require credential.useHttpPath=true; run co link again")
+			return errors.New("agent credentials require credential.useHttpPath=true; run toasty link again")
 		}
 		owner, repo, err := repositorySpec(strings.TrimSuffix(*request.path, ".git"))
 		if err != nil {
@@ -141,7 +141,7 @@ func gitCredentialCommand(args []string, stdin io.Reader, stdout io.Writer) (res
 		if !cleanCredential(*token) {
 			return errors.New("invalid Git credential response")
 		}
-		_, err = fmt.Fprintf(stdout, "username=co\npassword=%s\n\n", *token)
+		_, err = fmt.Fprintf(stdout, "username=toasty\npassword=%s\n\n", *token)
 		if err != nil {
 			return fmt.Errorf("unable to write Git credential response: %s", processError(err))
 		}

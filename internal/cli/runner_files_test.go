@@ -16,7 +16,7 @@ import (
 
 func runnerFileOracle(t *testing.T, input any, output any) {
 	t.Helper()
-	binary := os.Getenv("CO_TEST_RUST_RUNNER_FILES_BINARY")
+	binary := os.Getenv("TOASTY_TEST_RUST_RUNNER_FILES_BINARY")
 	if binary == "" {
 		t.Skip("set the frozen retained Rust file-collection probe")
 	}
@@ -103,7 +103,7 @@ func TestRunnerArtifactContract(t *testing.T) {
 			if scenario == "deterministic" && runnerDigest(actual) != "62661a2f38380178a1c97e41472dcd809cd9ee3964d41d46a4aaf31a34cfc9f7" {
 				t.Fatal("artifact manifest or payload changed")
 			}
-			if os.Getenv("CO_TEST_RUST_RUNNER_FILES_BINARY") != "" {
+			if os.Getenv("TOASTY_TEST_RUST_RUNNER_FILES_BINARY") != "" {
 				var expected struct {
 					OK    bool   `json:"ok"`
 					Bytes string `json:"bytes"`
@@ -186,7 +186,7 @@ func TestRunnerActionOutputContract(t *testing.T) {
 			if !reflect.DeepEqual(actual, expected) {
 				t.Fatal("action output contract changed", scenario, actual)
 			}
-			if os.Getenv("CO_TEST_RUST_RUNNER_FILES_BINARY") != "" {
+			if os.Getenv("TOASTY_TEST_RUST_RUNNER_FILES_BINARY") != "" {
 				var oracle map[string]string
 				runnerFileOracle(t, map[string]any{"mode": "outputs", "directory": root, "declared": keys, "secrets": secrets}, &oracle)
 				if !reflect.DeepEqual(actual, oracle) {

@@ -24,7 +24,7 @@ class InstallerTests(unittest.TestCase):
         self.tools = self.root / "tools"
         self.tools.mkdir()
         self.destination = self.root / "directory with spaces"
-        self.env = dict(os.environ, CO_DOWNLOAD_BASE=self.release.as_uri(), CO_INSTALL_DIR=str(self.destination), PATH=f"{self.tools}:{os.environ['PATH']}")
+        self.env = dict(os.environ, TOASTY_DOWNLOAD_BASE=self.release.as_uri(), TOASTY_INSTALL_DIR=str(self.destination), PATH=f"{self.tools}:{os.environ['PATH']}")
 
     def tool(self, name, body):
         path = self.tools / name
@@ -33,14 +33,14 @@ class InstallerTests(unittest.TestCase):
 
     def platform(self, os_name, arch, libc):
         self.tool("uname", f'case "$1" in -s) echo {os_name};; -m) echo {arch};; esac')
-        self.env["CO_LIBC"] = "gnu" if libc == "glibc" else "musl"
+        self.env["TOASTY_LIBC"] = "gnu" if libc == "glibc" else "musl"
 
     def archive(self, target, version, symlink=False):
-        name = f"co-{target}.tar.gz"
+        name = f"toasty-{target}.tar.gz"
         archive = self.release / name
-        data = f"#!/bin/sh\nprintf 'co {version}\\n'\n".encode()
+        data = f"#!/bin/sh\nprintf 'toasty {version}\\n'\n".encode()
         with tarfile.open(archive, "w:gz") as tar:
-            info = tarfile.TarInfo("./co")
+            info = tarfile.TarInfo("./toasty")
             info.mode = 0o755
             if symlink:
                 info.type = tarfile.SYMTYPE
@@ -58,7 +58,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
 
     def version(self):
-        return subprocess.check_output([str(self.destination / "co"), "version"], text=True).strip()
+        return subprocess.check_output([str(self.destination / "toasty"), "version"], text=True).strip()
 
     def test_supported_targets_install_and_upgrade(self):
         for system, arch, libc, target in [
@@ -73,11 +73,14 @@ class InstallerTests(unittest.TestCase):
                 self.platform(system, arch, libc)
                 self.archive(target, "0.0.1")
                 self.install()
-                self.assertEqual(self.version(), "co 0.0.1")
+                self.assertEqual(self.version(), "toasty 0.0.1")
                 self.archive(target, "0.0.2")
                 self.install()
-                self.assertEqual(self.version(), "co 0.0.2")
-                self.assertEqual(list(self.destination.glob(".co.*")), [])
+                self.assertEqual(self.version(), "toasty 0.0.2")
+                alias = self.destination / "tsy"
+                self.assertTrue(alias.is_symlink())
+                self.assertEqual(subprocess.check_output([str(alias), "version"], text=True).strip(), "toasty 0.0.2")
+                self.assertEqual(list(self.destination.glob(".toasty.*")), [])
 
     def test_invalid_download_preserves_installed_version(self):
         self.platform("Linux", "x86_64", "glibc")
@@ -85,14 +88,14 @@ class InstallerTests(unittest.TestCase):
         self.install()
         archive.write_bytes(b"corrupted")
         self.install(False)
-        self.assertEqual(self.version(), "co 0.0.1")
+        self.assertEqual(self.version(), "toasty 0.0.1")
         archive = self.archive("x86_64-unknown-linux-gnu", "0.0.2")
         archive.with_name(archive.name + ".sha256").write_text("0" * 64 + "  different-archive\n")
         self.install(False)
-        self.assertEqual(self.version(), "co 0.0.1")
+        self.assertEqual(self.version(), "toasty 0.0.1")
         self.archive("x86_64-unknown-linux-gnu", "0.0.2", symlink=True)
         self.install(False)
-        self.assertEqual(self.version(), "co 0.0.1")
+        self.assertEqual(self.version(), "toasty 0.0.1")
 
     def test_unsupported_platform(self):
         self.platform("Windows_NT", "x86_64", "unused")
@@ -101,10 +104,10 @@ class InstallerTests(unittest.TestCase):
 
     def test_linux_defaults_to_static_musl(self):
         self.platform("Linux", "x86_64", "unused")
-        del self.env["CO_LIBC"]
+        del self.env["TOASTY_LIBC"]
         self.archive("x86_64-unknown-linux-musl", "0.0.1")
         self.install()
-        self.assertEqual(self.version(), "co 0.0.1")
+        self.assertEqual(self.version(), "toasty 0.0.1")
 
     def test_formula_requires_verified_archives(self):
         spec = importlib.util.spec_from_file_location("formula", ROOT / "scripts/homebrew-formula.py")

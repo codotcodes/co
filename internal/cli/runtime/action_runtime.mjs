@@ -26,7 +26,7 @@ export async function download(url, limit = 64 * 1024 * 1024) {
   if (!url.startsWith("https://")) throw new Error("Downloads require HTTPS");
   const response = await fetch(url, {
     signal: AbortSignal.timeout(120000),
-    headers: { "User-Agent": "co-codes-runner" },
+    headers: { "User-Agent": "toasty-runner" },
   });
   if (!response.ok || !response.body || !response.url.startsWith("https://"))
     throw new Error(`Download failed (${response.status})`);
@@ -379,7 +379,7 @@ export async function runComposite(plan, inputs, action) {
     if (typeof definition.value !== "string")
       throw new Error("Composite output requires a value");
     const value = expand(definition.value, inputs, process.env, state.outputs);
-    const delimiter = `CO_${digest(Buffer.from(value))}`;
+    const delimiter = `TOASTY_${digest(Buffer.from(value))}`;
     appendFileSync(
       process.env.GITHUB_OUTPUT,
       `${key}<<${delimiter}\n${value}\n${delimiter}\n`,

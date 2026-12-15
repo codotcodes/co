@@ -87,7 +87,7 @@ func TestCompiledAccessRequestRustParity(t *testing.T) {
 			api = server.URL
 			browser := filepath.Join(root, "bin", "browser")
 			browserLog := filepath.Join(root, "browser.log")
-			writeFixture(t, browser, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$CO_BROWSER_LOG\"\n", 0500)
+			writeFixture(t, browser, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$TOASTY_BROWSER_LOG\"\n", 0500)
 			config := fullConfig(api)
 			delete(config, "future")
 			config["agents"] = json.RawMessage(`[{"id":"agent","name":"fixture"}]`)
@@ -139,7 +139,7 @@ func TestCompiledAccessRequestRustParity(t *testing.T) {
 				mu.Lock()
 				calls = nil
 				mu.Unlock()
-				result := invoke(t, binary, root, args, []string{"CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + api, "CO_AGENT_ID=unrelated", "BROWSER=" + browser, "PATH=" + filepath.Dir(browser), "CO_BROWSER_LOG=" + browserLog, "XDG_DATA_HOME=" + root, "XDG_DATA_DIRS=" + root})
+				result := invoke(t, binary, root, args, []string{"TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + api, "TOASTY_AGENT_ID=unrelated", "BROWSER=" + browser, "PATH=" + filepath.Dir(browser), "TOASTY_BROWSER_LOG=" + browserLog, "XDG_DATA_HOME=" + root, "XDG_DATA_DIRS=" + root})
 				raw, _ := os.ReadFile(path)
 				stored, err := parseConfig(raw)
 				if err != nil {
@@ -230,7 +230,7 @@ func TestAccessRequestUncertainSubmissionReusesExactKeyAndPayload(t *testing.T) 
 	api = server.URL
 	config := fullConfig(api)
 	writeConfigFixture(t, path, config)
-	t.Setenv("CO_API_URL", api)
+	t.Setenv("TOASTY_API_URL", api)
 	command, _ := parseAccessRequest([]string{"owner/repo", "--reason", "uncertain"})
 	var stdout, stderr bytes.Buffer
 	run := accessRuntime{now: time.Now, wait: waitForDevice}
@@ -313,7 +313,7 @@ func TestAccessRequestRejectsUnsafeRepliesBeforeBrowserOrPolling(t *testing.T) {
 			defer server.Close()
 			api = server.URL
 			writeConfigFixture(t, path, fullConfig(api))
-			t.Setenv("CO_API_URL", api)
+			t.Setenv("TOASTY_API_URL", api)
 			command, _ := parseAccessRequest([]string{"owner/repo"})
 			var stdout, stderr bytes.Buffer
 			err := submitAgentAccess(context.Background(), command, &stdout, &stderr, func(context.Context, string) error { opened++; return nil }, accessRuntime{now: time.Now, wait: waitForDevice})
@@ -333,7 +333,7 @@ func TestSubmissionTransitionPreservesConcurrentRecords(t *testing.T) {
 	for _, scenario := range []string{"merge", "changed-submission", "changed-api", "existing-request"} {
 		t.Run(scenario, func(t *testing.T) {
 			path := isolatedConfig(t)
-			writeConfigFixture(t, path, fullConfig("https://api.co.codes"))
+			writeConfigFixture(t, path, fullConfig("https://api.toasty.sh"))
 			original, _ := loadConfig()
 			var submissions []agentSubmission
 			_ = json.Unmarshal(original["pending_agent_submissions"], &submissions)

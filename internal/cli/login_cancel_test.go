@@ -90,7 +90,7 @@ func TestCompiledDeviceCancellationPreservesCredentials(t *testing.T) {
 				writeFixture(t, browser, "#!/bin/sh\nexit 0\n", 0500)
 				command := exec.Command(binary, "login")
 				command.Dir = root
-				command.Env = []string{"HOME=" + root, "CO_CONFIG_DIR=" + filepath.Dir(path), "CO_API_URL=" + api, "PATH=" + root, "BROWSER=" + browser}
+				command.Env = []string{"HOME=" + root, "TOASTY_CONFIG_DIR=" + filepath.Dir(path), "TOASTY_API_URL=" + api, "PATH=" + root, "BROWSER=" + browser}
 				stdout := &loginOutput{ready: make(chan struct{})}
 				var stderr bytes.Buffer
 				command.Stdout, command.Stderr = stdout, &stderr

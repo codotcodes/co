@@ -24,7 +24,7 @@ function archive(name, type = "0", value = "fixture") {
 }
 
 test("extracts bounded action files and rejects traversal and links", () => {
-  const root = mkdtempSync(join(tmpdir(), "co-action-"));
+  const root = mkdtempSync(join(tmpdir(), "toasty-action-"));
   try {
     extractTar(archive("repo-commit/dist/index.js"), root);
     assert.equal(readFileSync(join(root, "dist/index.js"), "utf8"), "fixture");
@@ -83,7 +83,7 @@ test("tool versions cannot select arbitrary download paths", () => {
 });
 
 test("composite steps carry environment and map declared outputs", () => {
-  const root = mkdtempSync(join(tmpdir(), "co-composite-"));
+  const root = mkdtempSync(join(tmpdir(), "toasty-composite-"));
   try {
     const module = new URL(
       "../internal/cli/runtime/action_runtime.mjs",
@@ -118,7 +118,7 @@ test("composite steps carry environment and map declared outputs", () => {
     );
     assert.match(
       readFileSync(join(root, "parent-output"), "utf8"),
-      /result<<CO_.*\n42\n/,
+      /result<<TOASTY_.*\n42\n/,
     );
   } finally {
     rmSync(root, { recursive: true });

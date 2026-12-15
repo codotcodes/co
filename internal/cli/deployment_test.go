@@ -96,9 +96,9 @@ func TestCompiledDeploymentRustParity(t *testing.T) {
 			case "no-session":
 				config["session_token"] = json.RawMessage(`null`)
 			case "agent":
-				extraEnv = append(extraEnv, "CO_AGENT_ID=agent")
+				extraEnv = append(extraEnv, "TOASTY_AGENT_ID=agent")
 			case "empty-agent":
-				extraEnv = append(extraEnv, "CO_AGENT_ID=")
+				extraEnv = append(extraEnv, "TOASTY_AGENT_ID=")
 			case "bad-policy":
 				policy = "{broken"
 			case "large-policy":
@@ -125,7 +125,7 @@ func TestCompiledDeploymentRustParity(t *testing.T) {
 				mu.Lock()
 				calls = nil
 				mu.Unlock()
-				env := append([]string{"CO_CONFIG_DIR=" + filepath.Dir(profile), "CO_API_URL=" + server.URL}, extraEnv...)
+				env := append([]string{"TOASTY_CONFIG_DIR=" + filepath.Dir(profile), "TOASTY_API_URL=" + server.URL}, extraEnv...)
 				result := invoke(t, binary, root, args, env)
 				mu.Lock()
 				requests := append([]string(nil), calls...)
@@ -170,7 +170,7 @@ func TestDeploymentRedirectsAndPrivateLists(t *testing.T) {
 				config["api_url"] = json.RawMessage(`"https://other.invalid"`)
 			}
 			writeConfigFixture(t, path, config)
-			t.Setenv("CO_API_URL", server.URL)
+			t.Setenv("TOASTY_API_URL", server.URL)
 			var stdout strings.Builder
 			err := manageDeployment(context.Background(), deploymentCommand{Action: "list", Owner: "owner", Repo: "repo"}, strings.NewReader(""), &stdout)
 			if err == nil || stdout.Len() != 0 || strings.Contains(err.Error(), "fixture-lineage") || calls.Load() > 1 {
