@@ -22,7 +22,7 @@
             builtins.match ".*var Version = \"([^\"]+)\".*" (builtins.readFile ./internal/cli/version.go)
           );
           src = self;
-          vendorHash = "sha256-5NFjKo59hfV0Y+2pQ+1URJHrIZu6DsuABrA93Q3v7gY=";
+          vendorHash = "sha256-/mTZkvmdSfFR+tBxuUKdDVqpxVAU7vxtcBS2yz2WBjI=";
           subPackages = [ "cmd/co" ];
           env.CGO_ENABLED = 0;
           ldflags = [
