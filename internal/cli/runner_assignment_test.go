@@ -41,8 +41,8 @@ func TestRunnerAssignmentCompiledRustValidation(t *testing.T) {
 		add("checkout-"+origin, func(job map[string]any) { job["checkoutUrl"] = origin }, api)
 	}
 	add("staging", func(job map[string]any) { job["checkoutUrl"] = "https://git.toasty.codes/repo.git" }, "https://api.toasty.codes")
-	add("localhost", func(job map[string]any) { job["checkoutUrl"] = "http://127.0.0.1:1234/repo.git" }, "http://api.co.localhost")
-	add("localhost-foreign", func(job map[string]any) { job["checkoutUrl"] = "http://other.localhost/repo.git" }, "http://api.co.localhost")
+	add("localhost", func(job map[string]any) { job["checkoutUrl"] = "http://127.0.0.1:1234/repo.git" }, "http://api.toasty.localhost")
+	add("localhost-foreign", func(job map[string]any) { job["checkoutUrl"] = "http://other.localhost/repo.git" }, "http://api.toasty.localhost")
 	for _, oid := range []string{strings.Repeat("a", 39), strings.Repeat("a", 41), strings.Repeat("a", 64), strings.Repeat("a", 65), strings.Repeat("A", 40), strings.Repeat("g", 40)} {
 		add("oid-"+oid, func(job map[string]any) { job["commitOid"] = oid }, api)
 	}

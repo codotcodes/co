@@ -111,7 +111,7 @@ func TestRunnerNativeGitCheckoutAndRedirectConfinement(t *testing.T) {
 	job := runnerAssignment{ID: "job", Token: "assignment", CheckoutURL: server.URL + "/owner/repo.git", CommitOID: oid, VCPUs: 1, RAMMiB: 256}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if err := runnerCheckout(ctx, job, checkout, "http://api.co.localhost"); err != nil {
+	if err := runnerCheckout(ctx, job, checkout, "http://api.toasty.localhost"); err != nil {
 		t.Fatal(err)
 	}
 	if requests.Load() == 0 || strings.TrimSpace(runGit(filepath.Join(checkout, "source"), "rev-parse", "HEAD")) != oid {
@@ -133,7 +133,7 @@ func TestRunnerNativeGitCheckoutAndRedirectConfinement(t *testing.T) {
 	if err := os.Mkdir(redirectRoot, 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := runnerCheckout(ctx, job, redirectRoot, "http://api.co.localhost"); err == nil || foreign.Load() != 0 {
+	if err := runnerCheckout(ctx, job, redirectRoot, "http://api.toasty.localhost"); err == nil || foreign.Load() != 0 {
 		t.Fatal("native checkout followed a credential-bearing redirect", err)
 	}
 	t.Log("native Git fetches/checks out the exact local HTTP commit without persisting credentials and refuses cross-origin redirects")
